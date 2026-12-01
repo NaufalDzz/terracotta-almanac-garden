@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terracotta Almanac — Sunlit Terraced Kitchen Garden</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="garden-canvas" width="1280" height="800" aria-label="Terracotta Almanac Garden"></canvas>
+
+      <!-- Top Parchment Almanac & Season Calendar Bar -->
+      <header id="top-bar" class="ink-panel">
+        <div class="brand-block">
+          <div class="brand-title">TERRACOTTA ALMANAC</div>
+          <div id="day-readout" class="brand-sub">SPRING · DAY 1 / 28</div>
+        </div>
+
+        <div id="calendar-strip" class="calendar-strip" title="Open 28-Day Season Almanac [C]"></div>
+
+        <div class="top-actions">
+          <div class="stat-pill gold-pill" title="Gold Purse">
+            <span class="stat-lbl">GOLD</span>
+            <strong id="gold-val">140g</strong>
+          </div>
+          <div class="stat-pill water-pill" id="can-pill" title="Brass Watering Can (Press F or click Fountain to refill)">
+            <span class="stat-lbl">CAN</span>
+            <strong id="can-val">8/8</strong>
+          </div>
+          <button id="btn-almanac" class="ink-btn cream-btn" type="button" title="28-Day Calendar, Contracts & Upgrades [C]">
+            ALMANAC [C]
+          </button>
+          <button id="btn-mute" class="ink-btn icon-btn" type="button" title="Toggle Sound [M]">♪</button>
+          <button id="btn-end-day" class="ink-btn terra-btn" type="button" title="Finish day & grow crops [Space]">
+            END DAY [SPACE]
+          </button>
+        </div>
+      </header>
+
+      <!-- Compact Left Margin Almanac Note (leaves >72% terraced beds open!) -->
+      <aside id="side-ledger" class="ink-panel">
+        <section id="fair-card" class="ledger-sec"></section>
+        <section id="bed-card" class="ledger-sec"></section>
+        <section id="contract-card" class="ledger-sec"></section>
+      </aside>
+
+      <!-- Bottom Tools, Seed Satchel & Harvest Crate Dock -->
+      <footer id="bottom-dock" class="ink-panel">
+        <div class="dock-section tools-sec">
+          <div class="dock-heading">TOOLS <span class="hint-k">[1-6]</span></div>
+          <div id="tool-slots" class="slot-row"></div>
+        </div>
+
+        <div class="dock-section seeds-sec">
+          <div class="dock-heading">
+            <span>SEED SATCHEL · 12 CROPS <span class="hint-k">[Q/E]</span></span>
+            <span id="seed-tier-tabs" class="tier-tabs"></span>
+          </div>
+          <div id="seed-slots" class="slot-row"></div>
+        </div>
+
+        <div class="dock-section crate-sec">
+          <div class="dock-heading">
+            <span>HARVEST CRATE</span>
+            <span id="crate-bonus-tag" class="bonus-tag"></span>
+          </div>
+          <div class="crate-body">
+            <div id="crate-slots" class="crate-row"></div>
+            <button id="btn-sell-crate" class="ink-btn gold-btn" type="button" title="Sell harvested produce [S]">
+              SELL 0g
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Modal Layer: 28-Day Almanac / Dawn Day-End Summary / Season End -->
+      <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div id="modal-card" class="ink-panel modal-card"></div>
+      </div>
+
+      <!-- Title Overlay (skipped with ?autostart=1 or ?shot=...) -->
+      <div id="title-overlay" class="title-overlay hidden">
+        <div class="ink-panel title-card">
+          <div class="title-kicker">A 28-DAY MEDITERRANEAN KITCHEN GARDEN</div>
+          <h1 class="title-logo">TERRACOTTA ALMANAC</h1>
+          <p class="title-lead">
+            Sow heirloom crops across three payout schedules, carry soil moisture &amp; fertility across days,
+            pair companion herbs, and time your harvests for the Season Fairs before Day 28 Frost.
+          </p>
+          <div class="title-chips">
+            <span>12 Heirloom Crops</span>
+            <span>Living Water &amp; Soil Carryover</span>
+            <span>28-Day Weather &amp; Fair Calendar</span>
+            <span>Brass Can &amp; Drip Ollas</span>
+          </div>
+          <div class="title-actions">
+            <button id="btn-start-game" class="ink-btn terra-btn lg-btn" type="button">
+              OPEN GARDEN GATE [ENTER]
+            </button>
+          </div>
+          <div class="title-controls">
+            Click beds to water, sow &amp; harvest · Click fountain <b>[F]</b> to refill · <b>[1–6]</b> Tools · <b>[C]</b> Almanac · <b>[SPACE]</b> End Day
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
