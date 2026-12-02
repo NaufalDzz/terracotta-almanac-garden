@@ -1,4 +1,4 @@
-// Headwater Fountain,Gravity Aqueducts,Arched Bridges,Cobble-Framed Catch-Basin & Brass Sluice Gates
+// Headwater Fountain, Gravity Aqueducts, Arched Bridges, Cobble-Framed Catch-Basin & Brass Sluice Gates
 import { PALETTE,WORLD } from './terrace-layout.js';
 import { SLUICE_GATES,computeAqueductFlow,getSluiceBadgeText } from './terrace-aqueduct.js';
 import { ink,rr,circ,ell } from './botanical-primitives.js';
@@ -92,5 +92,5 @@ export function drawTerraceAqueduct(c,state,t) {
 	if (f.eastFlow > 0) drawDrop(c,1024,WORLD.walls[0].yTop + 6,WORLD.walls[0].yBot,f.eastFlow,t);
 	drawBridge(c,sx,252); drawBridge(c,sx,414); drawBridge(c,sx,576);
 	drawFountain(c,t);
-	for (const g of SLUICE_GATES) drawSluice(c,g, !!state.sluices[g.id],state.hoverSluiceId === g.id,t);
+	for (const g of SLUICE_GATES) drawSluice(c,g,!!state.sluices[g.id],state.hoverSluiceId === g.id,t);
 }

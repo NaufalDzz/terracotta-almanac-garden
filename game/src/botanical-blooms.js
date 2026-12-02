@@ -1,4 +1,4 @@
-// Jackpot Botanicals (Saffron,Melon,Artichoke,Pumpkin) + Crop Dispatcher & Icon Cache
+// Jackpot Botanicals (Saffron, Melon, Artichoke, Pumpkin) + Crop Dispatcher & Icon Cache
 import { PALETTE } from './terrace-layout.js';
 import { CROPS } from './crop-catalog.js';
 import { ink,circ,ell,drawLeaf,drawGleamStar,drawStageZero,drawStageOne,drawStageTwo } from './botanical-primitives.js';

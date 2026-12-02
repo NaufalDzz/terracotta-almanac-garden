@@ -1,4 +1,4 @@
-// 8 Companion & Ecological Synergies,Marigold Blight-Ward & Rosemary Frost-Shield
+// 8 Companion & Ecological Synergies, Marigold Blight-Ward & Rosemary Frost-Shield
 import { BED_COLS,BED_ROWS } from './terrace-layout.js';
 import { CROPS } from './crop-catalog.js';
 export const SYNERGY_RULES = [

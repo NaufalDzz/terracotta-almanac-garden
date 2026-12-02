@@ -1,4 +1,4 @@
-// Living Mediterranean Hillside,Tuscan Horizon,Lush Ivy Retaining Walls & Wrought-Iron Lanterns
+// Living Mediterranean Hillside, Tuscan Horizon, Lush Ivy Retaining Walls & Wrought-Iron Lanterns
 import { PALETTE,TIER_META,WORLD } from './terrace-layout.js';
 import { MOOD_THEMES } from './weather-fronts.js';
 import { ink,rr,circ,ell } from './botanical-primitives.js';

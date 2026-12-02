@@ -1,4 +1,4 @@
-// Central Playable Garden State,Rain-Cistern,Beehive,Compost Kiln & Action Controller
+// Central Playable Garden State, Rain-Cistern, Beehive, Compost Kiln & Action Controller
 import { STATIONS,WORLD,getBedRect } from './terrace-layout.js';
 import { CROPS,CROP_ORDER,getCropStage } from './crop-catalog.js';
 import { SLUICE_GATES,createInitialSluices,applySluiceFlush } from './terrace-aqueduct.js';
@@ -47,11 +47,11 @@ export class GardenState {
 			if (!this.beeSwarmReady) { audio.playError(); return false; }
 			this.beeSwarmReady = false; let n = 0;
 			for (const b of this.beds) if (b.crop && !b.pollinated && n < 4) { b.pollinated = true; n++; const r = getBedRect(b.col,b.row); this.spawnBurst(r.cx,r.cy,'gold',8); }
-			audio.playDawn(); this.spawnBurst(st.cx,st.cy,'gold',12); this.spawnFloat(st.cx + 30,st.y - 6, `BEES POLLINATED ${n}!`,'#FFE47A');
+			audio.playDawn(); this.spawnBurst(st.cx,st.cy,'gold',12); this.spawnFloat(st.cx + 30,st.y - 6,`BEES POLLINATED ${n}!`,'#FFE47A');
 		} else if (id === 'kiln') {
 			const b = this.beds[this.selectedBedId]; if (!this.kilnReady || !b || b.hasOlla) { audio.playError(); return false; }
 			this.kilnReady = false; b.fertility = Math.min(100,b.fertility + 28); b.fatigued = false; b.blighted = false;
-			audio.playSoilWork(); this.spawnBurst(st.cx,st.cy,'soil',12); this.spawnFloat(st.cx + 38,st.y - 6, `KILN -> ${b.label}`,'#B8F29B');
+			audio.playSoilWork(); this.spawnBurst(st.cx,st.cy,'soil',12); this.spawnFloat(st.cx + 38,st.y - 6,`KILN -> ${b.label}`,'#B8F29B');
 		} else return false;
 		this.emit(); return true;
 	}
@@ -68,7 +68,7 @@ export class GardenState {
 	refillCan() {
 		this.canWater = this.canMax; const f = WORLD.fountain;
 		this.moveGardener(f.x - 42,f.y + 22,'refill',-1,0.55); audio.playRefill(); this.spawnBurst(f.x,f.y,'water',14);
-		this.spawnFloat(f.x,f.y - 24, `CAN ${this.canMax}/${this.canMax}`,'#8CEBFF'); this.emit();
+		this.spawnFloat(f.x,f.y - 24,`CAN ${this.canMax}/${this.canMax}`,'#8CEBFF'); this.emit();
 	}
 	interactWithBed(id) {
 		const b = this.beds[id]; if (!b) return;
@@ -88,17 +88,17 @@ export class GardenState {
 		this.canWater--; const tg = [b];
 		if (this.upgrades.roseSpout) for (const nb of getOrthogonalNeighbors(this.beds,b.col,b.row)) if (nb.row === b.row && !nb.hasOlla) tg.push(nb);
 		for (const x of tg) { x.moisture = Math.min(100,x.moisture + 60); x.wateredToday = true; const tr = getBedRect(x.col,x.row); this.spawnBurst(tr.cx,tr.cy,'water',10); }
-		this.moveGardener(gx,gy,'water',b.id,0.85); audio.playWater(); this.spawnFloat(r.cx,r.y - 8, `+60% (${b.moisture}%)`,'#8CEBFF'); this.emit();
+		this.moveGardener(gx,gy,'water',b.id,0.85); audio.playWater(); this.spawnFloat(r.cx,r.y - 8,`+60% (${b.moisture}%)`,'#8CEBFF'); this.emit();
 	}
 	plantBed(b,r,gx,gy) {
 		if (b.hasOlla || b.crop) { audio.playError(); return this.emit(); }
 		const d = CROPS[this.selectedSeed]; if (!d) return;
-		if ((this.seeds[d.id] || 0) <= 0) { if (this.gold < d.seedCost) { audio.playError(); this.spawnFloat(r.cx,r.y - 8, `NEED ${d.seedCost}g`,'#FFAE88'); return this.emit(); } this.gold -= d.seedCost; } else this.seeds[d.id]--;
+		if ((this.seeds[d.id] || 0) <= 0) { if (this.gold < d.seedCost) { audio.playError(); this.spawnFloat(r.cx,r.y - 8,`NEED ${d.seedCost}g`,'#FFAE88'); return this.emit(); } this.gold -= d.seedCost; } else this.seeds[d.id]--;
 		b.fatigued = b.lastFamily === d.family && d.family !== 'legume'; if (b.fatigued) b.fertility = Math.max(18,b.fertility - 12);
 		b.crop = { id: d.id,age: 0,regrown: false,wateredDays: 0 };
 		if (d.id === 'marigold') for (const nb of getOrthogonalNeighbors(this.beds,b.col,b.row)) nb.blighted = false;
 		this.moveGardener(gx,gy,'plant',b.id,0.5); audio.playPlant(); this.spawnBurst(r.cx,r.cy,'soil',9);
-		this.spawnFloat(r.cx,r.y - 8, `SOWED ${d.short.toUpperCase()}`,'#D9F7B0'); this.emit();
+		this.spawnFloat(r.cx,r.y - 8,`SOWED ${d.short.toUpperCase()}`,'#D9F7B0'); this.emit();
 	}
 	harvestBed(b,r,gx,gy) {
 		if (!b.crop || getCropStage(b.crop.id,b.crop.age) < 4) { audio.playError(); return this.emit(); }
@@ -108,7 +108,7 @@ export class GardenState {
 		if (d.regrowDays > 0) { b.crop.age = Math.max(1,d.days - d.regrowDays); b.crop.regrown = true; } else b.crop = null;
 		recordContractHarvest(this.contracts,d.id,this.day);
 		this.moveGardener(gx,gy,'harvest',b.id,0.55); audio.playHarvest(); this.spawnBurst(r.cx,r.cy,'gold',14);
-		this.spawnFloat(r.cx,r.y - 10, `+${d.short.toUpperCase()} (${v}g)`,'#FFE87A'); this.emit();
+		this.spawnFloat(r.cx,r.y - 10,`+${d.short.toUpperCase()} (${v}g)`,'#FFE87A'); this.emit();
 	}
 	applySoilTool(b,r,gx,gy,k,cost) {
 		if (b.hasOlla || this.gold < cost) { audio.playError(); return this.emit(); }

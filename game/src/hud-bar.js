@@ -5,13 +5,11 @@ import { WEATHERS,getSeasonForDay,getActiveMarketEvent,getNextMarketEvent } from
 import { evaluateCompanionBonuses,isBedWardedByMarigold } from './companion-synergy.js';
 import { classifySoilState } from './soil-microbiome.js';
 import { getAqueductSummary } from './terrace-aqueduct.js';
-
 const WX_BODY = {
 	monsoon: '<path d="M3 8.5a3.5 3.5 0 0 1 1.2-6.5A4 4 0 0 1 12.6 4a2.8 2.8 0 0 1-.4 4.5H3Z" fill="#3B5EC2" stroke="#221812" stroke-width="1.4"/><path d="M8.5 8.5l-2 3.2h2l-1.3 3" stroke="#FFD648" stroke-width="1.6" fill="none"/><path d="M4.5 11l-1 2.8M12 11l-1 2.8" stroke="#53B8E8" stroke-width="1.4"/>',rain: '<path d="M4 9a3.5 3.5 0 0 1 1-6.8A4 4 0 0 1 12.5 4a2.8 2.8 0 0 1-.5 5H4Z" fill="#5CBCE0" stroke="#221812" stroke-width="1.4"/><path d="M5.5 11.5l-1 2.5M9 11.5l-1 2.5M12 11.5l-1 2.5" stroke="#186E9E" stroke-width="1.5"/>',heatwave: '<circle cx="8" cy="8" r="4.5" fill="#E34B26" stroke="#221812" stroke-width="1.4"/><circle cx="8" cy="8" r="2" fill="#FFE066"/>',frost: '<path d="M8 2v12M2.8 5l10.4 6M13.2 5L2.8 11" stroke="#3574B8" stroke-width="1.7"/><circle cx="8" cy="8" r="2" fill="#D8F0FF" stroke="#221812" stroke-width="1.1"/>',mist: '<path d="M2.5 5.5h11M1.5 8.5h13M3 11.5h10" stroke="#2D6E72" stroke-width="1.9"/>',sun: '<circle cx="8" cy="8" r="3.6" fill="#F2B422" stroke="#221812" stroke-width="1.4"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4" stroke="#221812" stroke-width="1.3"/>',
 };
 export const wxIconSvg = (id,s = 14) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16">${WX_BODY[id] || WX_BODY.sun}</svg>`;
 const bar = (l,p,c) => `<div class="mini-bar-row"><span class="bar-lbl">${l}</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${p}%;background:${c}"></div></div><span class="bar-pct">${p}%</span></div>`;
-
 export function renderTopBar(state,dom) {
 	dom.dayReadout.textContent = `${getSeasonForDay(state.day).name} · DAY ${state.day} / ${SEASON_DAYS}`;
 	dom.goldVal.textContent = `${state.gold.toLocaleString()}g`;
@@ -24,7 +22,6 @@ export function renderTopBar(state,dom) {
 	}
 	dom.calendarStrip.innerHTML = tiles.join('');
 }
-
 export function renderLeftInspector(state,dom) {
 	const actEv = getActiveMarketEvent(state.day),nextEv = actEv || getNextMarketEvent(state.day),dL = Math.max(0,nextEv.day - state.day),tW = WEATHERS[state.getTodayForecast().weather];
 	dom.fairCard.innerHTML = `<div class="sec-kicker"><span>${actEv ? 'TODAY · FAIR LIVE' : 'SEASON FAIR'}</span><span class="pill-mini ${actEv ? 'fair-live' : ''}">${actEv ? `${actEv.mult}x` : `IN ${dL}D`}</span></div><div class="sec-title">${nextEv.short} · Day ${nextEv.day}</div><div class="sec-body">${nextEv.banner}</div><div class="sec-wx-line" style="color:${tW.color}">${wxIconSvg(tW.id,12)} Today: ${tW.label}</div>`;

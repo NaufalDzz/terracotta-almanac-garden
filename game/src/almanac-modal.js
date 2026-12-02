@@ -1,4 +1,4 @@
-// Illustrated 4-Season 28-Day Almanac,16-Crop Matrix,8 Synergies & Station Workshop
+// Illustrated 4-Season 28-Day Almanac, 16-Crop Matrix, 8 Synergies & Station Workshop
 import { SEASON_DAYS } from './terrace-layout.js';
 import { CROPS,CROP_ORDER,SCHEDULES } from './crop-catalog.js';
 import { SEASONS,WEATHERS,getSeasonForDay,getActiveMarketEvent } from './weather-fronts.js';
@@ -34,5 +34,5 @@ export function renderAlmanacModal(state,container,handlers) {
 	<div class="alm-panel"><div class="alm-sec-head"><span>COURTYARD STATION WORKSHOP</span><span class="alm-accent">PERSIST ALL 4 SEASONS</span></div><div class="upg-grid">${upgradeCards}</div></div></div></div>`;
 	container.querySelector('#btn-close-modal')?.addEventListener('click',handlers.onClose);
 	container.querySelector('#btn-modal-sell')?.addEventListener('click',handlers.onSellCrate);
-	container.querySelectorAll('[data-upg]').forEach((b) => b.addEventListener('click', () => handlers.onBuyUpgrade(b.dataset.upg)));
+	container.querySelectorAll('[data-upg]').forEach((b) => b.addEventListener('click',() => handlers.onBuyUpgrade(b.dataset.upg)));
 }

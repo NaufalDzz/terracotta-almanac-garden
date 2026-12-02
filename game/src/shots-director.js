@@ -19,7 +19,7 @@ export function applyShotStage(state, shotName) {
 		state.upgrades = { pressureWheel: false, cisternSpillway: true, pollinatorHive: true, roseSpout: true };
 		state.contracts[0].progress = 4; state.contracts[0].claimed = true; state.contracts[1].progress = 1; state.contracts[2].progress = 1;
 		setBeds(state, [
-			[0, 0, 'radish',2,84,86],[0,1,'basil',4,88,88],[0,2,'tomato',4,90,90,'CP'],[0,3,'saffron',6,54,92,'M'],[0,4,'saffron',8,48,90],[0,5,'rosemary',4,46,86],[1,0,'marigold',3,52,86,'P'],[1,1,'tomato',4,86,88],[1,2,'pea',2,84,92],[1,3,'fig',6,78,86],[1,4,'pepper',5,50,86],[1,5,'olla',0,100,80],[2,0,'cress',2,86,84],[2,1,'fennel',3,80,84],[2,2,'citrus',5,82,84],[2,3,'melon',8,94,92,'C'],[2,4,'artichoke',7,52,88],[2,5,'pumpkin',10,92,94,'M'], 
+			[0, 0, 'radish',2,84,86],[0,1,'basil',4,88,88],[0,2,'tomato',4,90,90,'CP'],[0,3,'saffron',6,54,92,'M'],[0,4,'saffron',8,48,90],[0,5,'rosemary',4,46,86],[1,0,'marigold',3,52,86,'P'],[1,1,'tomato',4,86,88],[1,2,'pea',2,84,92],[1,3,'fig',6,78,86],[1,4,'pepper',5,50,86],[1,5,'olla',0,100,80],[2,0,'cress',2,86,84],[2,1,'fennel',3,80,84],[2,2,'citrus',5,82,84],[2,3,'melon',8,94,92,'C'],[2,4,'artichoke',7,52,88],[2,5,'pumpkin',10,92,94,'M'],
 		]);
 		state.seeds = { radish: 5, marigold: 3, tomato: 2, basil: 3, fig: 2, saffron: 2, pumpkin: 2 };
 		state.crate = fillCrate([['tomato',80,3],['basil',55,2],['fig',120,2],['saffron', 290, 2]]);
@@ -31,7 +31,7 @@ export function applyShotStage(state, shotName) {
 		state.sluices = { west: true, east: false, cascade: true };
 		state.contracts[0].progress = 4; state.contracts[0].claimed = true; state.contracts[1].progress = 1;
 		setBeds(state, [
-			[0, 0, 'radish',2,92,86],[0,1,'cress',2,90,84],[0,2,'tomato',3,88,88,'B'],[0,3,'saffron',4,54,84,'M'],[0,4,'rosemary',3,50,82],[0,5,'artichoke',5,48,82],[1,0,'marigold',3,86,86],[1,1,'basil',3,88,86],[1,2,'pea',2,84,88],[1,3,'fig',4,82,84],[1,4,'eggplant',3,78,82],[1,5,'olla',0,100,80],[2,0,'fennel',2,92,82],[2,1,'citrus',3,90,80],[2,2,'',0,88,82],[2,3,'melon',5,96,88],[2,4,'pumpkin',4,94,86],[2,5,'pepper', 3, 80, 84], 
+			[0, 0, 'radish',2,92,86],[0,1,'cress',2,90,84],[0,2,'tomato',3,88,88,'B'],[0,3,'saffron',4,54,84,'M'],[0,4,'rosemary',3,50,82],[0,5,'artichoke',5,48,82],[1,0,'marigold',3,86,86],[1,1,'basil',3,88,86],[1,2,'pea',2,84,88],[1,3,'fig',4,82,84],[1,4,'eggplant',3,78,82],[1,5,'olla',0,100,80],[2,0,'fennel',2,92,82],[2,1,'citrus',3,90,80],[2,2,'',0,88,82],[2,3,'melon',5,96,88],[2,4,'pumpkin',4,94,86],[2,5,'pepper', 3, 80, 84],
 		]);
 		state.seeds = { radish: 4, marigold: 3, tomato: 2, basil: 2, fig: 2, saffron: 2 };
 		state.crate = fillCrate([['radish',34,3],['marigold', 56, 2]]);

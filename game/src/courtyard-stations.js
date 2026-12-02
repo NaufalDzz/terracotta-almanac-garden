@@ -1,4 +1,4 @@
-// Organic Left-Courtyard Hillside Stations: Stone Rain-Cistern,Bee Hive,Compost Kiln & Olive Arbor
+// Organic Left-Courtyard Hillside Stations: Stone Rain-Cistern, Bee Hive, Compost Kiln & Olive Arbor
 import { PALETTE,STATIONS } from './terrace-layout.js';
 import { ink,rr,circ,ell,pill } from './botanical-primitives.js';
 function drawRainCistern(c,state,t,isStorm) {
@@ -20,7 +20,7 @@ function drawRainCistern(c,state,t,isStorm) {
 	rr(c,s.cx - 8,s.y + 3,16,7,3,PALETTE.brass,1.5);
 	const gx = s.x + 16,gy = s.y + 26,gw = 44,gh = 56;
 	rr(c,gx,gy,gw,gh,6,'#23323E',1.8);
-	const fh = Math.max(4, ((gh - 4) * pct) / 100),fy = gy + gh - 2 - fh;
+	const fh = Math.max(4,((gh - 4) * pct) / 100),fy = gy + gh - 2 - fh;
 	const wg = c.createLinearGradient(gx,fy,gx,gy + gh);
 	wg.addColorStop(0,'#82F2FF'); wg.addColorStop(0.45,PALETTE.aquaBright); wg.addColorStop(1,PALETTE.aquaDeep);
 	rr(c,gx + 2,fy,gw - 4,fh,3,wg);
@@ -81,7 +81,6 @@ function drawOliveArbor(c) {
 	pill(c,s.x + 125,s.y + 82,'OLIVE ARBOR · SHADE','#2D4F2E','#9DD178','#EBF9DC',8.5);
 }
 export function drawCourtyardStations(c,state,t,isStorm) {
-	// Tidy wooden compost & straw-mulch barrow + stepped flagstone path from Olive Arbor to T3
 	ell(c,160,554,30,10,'rgba(34,20,10,0.22)');
 	c.strokeStyle = '#6E4222'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(126,544); c.lineTo(186,548); c.moveTo(126,552); c.lineTo(186,554); c.stroke();
 	circ(c,188,552,9.5,'#54331E',1.8); circ(c,188,552,4,'#C9924A',1.2);

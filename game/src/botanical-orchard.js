@@ -1,4 +1,4 @@
-// Wards & Orchard Botanicals (Marigold,Rosemary,Crimson Fig,Blood-Orange)
+// Wards & Orchard Botanicals (Marigold, Rosemary, Crimson Fig, Blood-Orange)
 import { PALETTE } from './terrace-layout.js';
 import { ink,circ,drawLeaf } from './botanical-primitives.js';
 export function drawOrchardCrop(c,id,def,ripe) {

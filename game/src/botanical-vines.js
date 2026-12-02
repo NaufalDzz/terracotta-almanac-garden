@@ -1,4 +1,4 @@
-// Regrow Vine Botanicals (Sun-Tomato,Sweet Basil,Eggplant,Pepper)
+// Regrow Vine Botanicals (Sun-Tomato, Sweet Basil, Eggplant, Pepper)
 import { PALETTE } from './terrace-layout.js';
 import { ink,rr,circ,ell,drawLeaf } from './botanical-primitives.js';
 export function drawVineCrop(c,id,def,ripe) {

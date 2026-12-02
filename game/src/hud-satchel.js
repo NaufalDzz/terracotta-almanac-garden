@@ -1,4 +1,4 @@
-// Bottom Tools,16-Crop Seed Satchel & Harvest Crate Dock
+// Bottom Tools, 16-Crop Seed Satchel & Harvest Crate Dock
 import { TOOLS } from './terrace-layout.js';
 import { CROPS,CROP_ORDER } from './crop-catalog.js';
 import { getCropIconDataUrl } from './botanical-blooms.js';
@@ -14,14 +14,14 @@ export function renderBottomDock(state,dom,handlers) {
 		const b = t.id === 'water' ? `${state.canWater}/${state.canMax}` : t.cost ? `${t.cost}g` : '';
 		return `<button class="slot-btn${state.selectedTool === t.id ? ' active' : ''}" data-tool="${t.id}" type="button" title="${t.name} [${t.key}]: ${t.desc}"><span class="slot-key">${t.key}</span>${b ? `<span class="slot-badge">${b}</span>` : ''}<span class="tool-ico">${TOOL_SVG[t.id]}</span><span class="slot-name">${t.name.split(' ').pop()}</span></button>`;
 	}).join('');
-	dom.toolSlots.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => handlers.onSelectTool(b.dataset.tool)));
+	dom.toolSlots.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click',() => handlers.onSelectTool(b.dataset.tool)));
 	dom.seedTierTabs.innerHTML = TABS.map(([id,lbl]) => `<button class="tier-tab${state.seedFilter === id ? ' active' : ''}" data-filter="${id}" type="button">${lbl}</button>`).join('');
-	dom.seedTierTabs.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => handlers.onSelectFilter(b.dataset.filter)));
+	dom.seedTierTabs.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click',() => handlers.onSelectFilter(b.dataset.filter)));
 	dom.seedSlots.innerHTML = getVisibleSeeds(state.seedFilter).map((id) => {
 		const d = CROPS[id],own = state.seeds[id] || 0;
 		return `<button class="slot-btn seed-slot${state.selectedSeed === id && state.selectedTool === 'seed' ? ' active' : ''}" data-seed="${id}" type="button" title="${d.name}: ${d.note}"><span class="slot-badge ${own > 0 ? 'owned' : ''}">${own > 0 ? `x${own}` : `${d.seedCost}g`}</span><img src="${getCropIconDataUrl(id)}" alt="${d.short}"/><span class="slot-name">${d.short}</span><span class="slot-sub">${d.regrowDays ? `${d.days}d·Reg` : `${d.days}d·${d.sellBase}g`}</span></button>`;
 	}).join('');
-	dom.seedSlots.querySelectorAll('[data-seed]').forEach((b) => b.addEventListener('click', () => handlers.onSelectSeed(b.dataset.seed)));
+	dom.seedSlots.querySelectorAll('[data-seed]').forEach((b) => b.addEventListener('click',() => handlers.onSelectSeed(b.dataset.seed)));
 	const bd = state.getCrateBreakdown();
 	dom.crateSlots.innerHTML = bd.rows.length ? bd.rows.slice(0,4).map((r) => `<div class="crate-chip${r.fair ? ' fair' : ''}"><img src="${getCropIconDataUrl(r.cropId)}" alt="${r.cropId}"/><span>x${r.count}</span></div>`).join('') : '<div class="crate-empty">Harvest ripe crops to fill crate</div>';
 	dom.crateBonusTag.textContent = bd.total > bd.baseTotal ? `FAIR BONUS +${(bd.total - bd.baseTotal).toLocaleString()}g!` : `${state.crate.length} ITEMS`;

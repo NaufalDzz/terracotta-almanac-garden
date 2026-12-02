@@ -1,4 +1,4 @@
-// Sculpted Raised Terracotta-Rimmed Loam Beds,Distinct Wet vs Dry-Aroma Soil,Clean Bee Arcs & Blight
+// Sculpted Raised Terracotta-Rimmed Loam Beds, Distinct Wet vs Dry-Aroma Soil, Clean Bee Arcs & Blight
 import { PALETTE,STATIONS,getBedRect } from './terrace-layout.js';
 import { CROPS,getCropStage,getAffinityBonus } from './crop-catalog.js';
 import { collectActiveSynergyArcs,isBedWardedByMarigold } from './companion-synergy.js';
@@ -32,8 +32,8 @@ function drawSoilTexture(c,bed,r) {
 }
 function drawMicroGauges(c,bed,r) {
 	const gy = r.y + r.h - 10,bw = (r.w - 28) * 0.5,fx = r.x + r.w - 10 - bw;
-	rr(c,r.x + 10,gy,bw,5.5,2.5,'#332016'); c.fillStyle = bed.moisture < 30 ? '#EB783B' : PALETTE.aquaBright; c.fillRect(r.x + 11,gy + 1,Math.max(2, ((bw - 2) * bed.moisture) / 100),3.5);
-	rr(c,fx,gy,bw,5.5,2.5,'#332016'); c.fillStyle = bed.fertility >= 78 ? '#7AD957' : '#D9A738'; c.fillRect(fx + 1,gy + 1,Math.max(2, ((bw - 2) * bed.fertility) / 100),3.5);
+	rr(c,r.x + 10,gy,bw,5.5,2.5,'#332016'); c.fillStyle = bed.moisture < 30 ? '#EB783B' : PALETTE.aquaBright; c.fillRect(r.x + 11,gy + 1,Math.max(2,((bw - 2) * bed.moisture) / 100),3.5);
+	rr(c,fx,gy,bw,5.5,2.5,'#332016'); c.fillStyle = bed.fertility >= 78 ? '#7AD957' : '#D9A738'; c.fillRect(fx + 1,gy + 1,Math.max(2,((bw - 2) * bed.fertility) / 100),3.5);
 }
 function drawBeeFlightArcs(c,state,time) {
 	const hive = STATIONS.beehive,targets = state.beds.filter((b) => b.pollinated && b.crop && b.col <= 2).slice(0,2);
@@ -96,7 +96,7 @@ export function drawTerraceBeds(c,state,time) {
 		if (!bed.hasOlla) drawMicroGauges(c,bed,r);
 		if (state.gardener.action === 'water' && state.gardener.targetBedId === bed.id) {
 			c.save(); c.setLineDash([5,4]); c.strokeStyle = '#9BF0FF'; c.lineWidth = 2.4; c.strokeRect(r.x + 6,r.y + 6,r.w - 12,r.h - 12); c.restore();
-			pill(c,r.x + 54,r.y - 6, `WATERING · ${bed.moisture}%`,'#146282','#A8F2FF','#FFFFFF');
+			pill(c,r.x + 54,r.y - 6,`WATERING · ${bed.moisture}%`,'#146282','#A8F2FF','#FFFFFF');
 		}
 	}
 	drawSynergyArcs(c,state,time);

@@ -1,4 +1,4 @@
-// Soil Microbiome,Rain-Cistern,Beehive Pollination,Aphid-Blight & Winter Frost Simulation
+// Soil Microbiome, Rain-Cistern, Beehive Pollination, Aphid-Blight & Winter Frost Simulation
 import { BED_COLS,BED_ROWS,TIER_META } from './terrace-layout.js';
 import { CROPS,getAffinityBonus } from './crop-catalog.js';
 import { evaluateCompanionBonuses,getOrthogonalNeighbors,isBedWardedByMarigold,isBedFrostShielded } from './companion-synergy.js';

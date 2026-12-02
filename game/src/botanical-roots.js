@@ -1,4 +1,4 @@
-// Quick-Schedule Heirloom Botanicals (Radish,Cress,Fennel,Snap Pea)
+// Quick-Schedule Heirloom Botanicals (Radish, Cress, Fennel, Snap Pea)
 import { PALETTE } from './terrace-layout.js';
 import { ink,circ,ell,drawLeaf } from './botanical-primitives.js';
 export function drawRootCrop(c,id,def,ripe) {
