@@ -1,180 +1,116 @@
-// TERRACOTTA ALMANAC — 3-Tier Stepped Mediterranean Courtyard, Potting Bench, Retaining Walls & Lighting
-
-import { PALETTE, TIER_META, WORLD } from './terrace-layout.js';
+// Living Mediterranean Hillside,Tuscan Horizon,Lush Ivy Retaining Walls & Wrought-Iron Lanterns
+import { PALETTE,TIER_META,WORLD } from './terrace-layout.js';
 import { MOOD_THEMES } from './weather-fronts.js';
-import { ink } from './botanical-primitives.js';
-
-function drawCypress(ctx, x, y, h, w) {
-  ctx.beginPath();
-  ctx.moveTo(x, y - h); ctx.quadraticCurveTo(x + w, y - h * 0.45, x + w * 0.72, y);
-  ctx.lineTo(x - w * 0.72, y); ctx.quadraticCurveTo(x - w, y - h * 0.45, x, y - h);
-  ctx.closePath(); ctx.fillStyle = PALETTE.cypress; ctx.fill(); ink(ctx, 2.1); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(x - 1, y - h * 0.88); ctx.quadraticCurveTo(x + w * 0.42, y - h * 0.45, x + w * 0.25, y - 4);
-  ctx.lineTo(x - w * 0.15, y - 4); ctx.closePath(); ctx.fillStyle = PALETTE.cypressLight; ctx.fill();
+import { ink,rr,circ,ell } from './botanical-primitives.js';
+import { drawCourtyardStations } from './courtyard-stations.js';
+function drawCypress(c,x,y,h,w) {
+	c.beginPath(); c.moveTo(x,y - h); c.quadraticCurveTo(x + w,y - h * 0.45,x + w * 0.72,y);
+	c.lineTo(x - w * 0.72,y); c.quadraticCurveTo(x - w,y - h * 0.45,x,y - h); c.closePath();
+	c.fillStyle = PALETTE.cypress; c.fill(); ink(c,1.8); c.stroke();
+	c.beginPath(); c.moveTo(x - 1,y - h * 0.88); c.quadraticCurveTo(x + w * 0.42,y - h * 0.45,x + w * 0.25,y - 4);
+	c.lineTo(x - w * 0.15,y - 4); c.closePath(); c.fillStyle = PALETTE.cypressLight; c.fill();
 }
-
-function drawTierTag(ctx, x, y, text) {
-  ctx.fillStyle = 'rgba(34,24,18,0.84)';
-  ctx.beginPath(); ctx.roundRect(x, y, 94, 15, 4); ctx.fill();
-  ctx.fillStyle = '#FAECC8'; ctx.font = '900 9px "Trebuchet MS", sans-serif';
-  ctx.textAlign = 'center'; ctx.fillText(text, x + 47, y + 10.5); ctx.textAlign = 'left';
+function drawTierTag(c,x,y,txt) {
+	rr(c,x,y,96,15,4,'rgba(34,24,18,0.86)');
+	c.fillStyle = '#FAECC8'; c.font = '900 9px "Trebuchet MS",sans-serif'; c.textAlign = 'center';
+	c.fillText(txt,x + 48,y + 10.5); c.textAlign = 'left';
 }
-
-function drawRetainingWall(ctx, wall, tierIndex, isTwilight) {
-  const { yTop, yBot } = wall, h = yBot - yTop;
-  const sh = ctx.createLinearGradient(0, yBot, 0, yBot + 24);
-  sh.addColorStop(0, isTwilight ? 'rgba(12,10,28,0.58)' : 'rgba(48,30,14,0.4)');
-  sh.addColorStop(1, 'rgba(48,30,14,0)');
-  ctx.fillStyle = sh; ctx.fillRect(198, yBot, WORLD.width - 198, 24);
-
-  const wg = ctx.createLinearGradient(0, yTop, 0, yBot);
-  wg.addColorStop(0, '#D2BD96'); wg.addColorStop(0.55, '#B0956C'); wg.addColorStop(1, '#8A6F49');
-  ctx.fillStyle = wg; ctx.fillRect(200, yTop, WORLD.width - 200, h);
-
-  ctx.strokeStyle = 'rgba(34,24,18,0.34)'; ctx.lineWidth = 1.6; ctx.beginPath();
-  ctx.moveTo(200, yTop + h * 0.52); ctx.lineTo(WORLD.width, yTop + h * 0.52);
-  for (let x = 224; x < WORLD.width; x += 64) {
-    ctx.moveTo(x, yTop + 6); ctx.lineTo(x, yTop + h * 0.52);
-    ctx.moveTo(x + 32, yTop + h * 0.52); ctx.lineTo(x + 32, yBot);
-  }
-  ctx.stroke();
-
-  ctx.fillStyle = '#D6885A'; ctx.fillRect(200, yTop, WORLD.width - 200, 6);
-  ink(ctx, 2.2); ctx.beginPath();
-  ctx.moveTo(200, yTop); ctx.lineTo(WORLD.width, yTop);
-  ctx.moveTo(200, yBot); ctx.lineTo(WORLD.width, yBot); ctx.stroke();
-
-  // Flanking outer & central stone staircases connecting the stepped terraces
-  for (const sx of [200, 688, 764, 1254]) {
-    const sw = sx === 200 || sx === 1254 ? 22 : 28;
-    for (let s = 0; s < 3; s++) {
-      ctx.fillStyle = s % 2 ? '#E1D4B8' : '#CFC0A0';
-      ctx.fillRect(sx, yTop + 4 + s * 10, sw, 10); ink(ctx, 1.6); ctx.strokeRect(sx, yTop + 4 + s * 10, sw, 10);
-    }
-  }
-
-  ctx.fillStyle = tierIndex === 1 ? '#4E8B42' : '#65964B';
-  for (const mx of [248, 412, 594, 892, 1072, 1218]) {
-    ctx.beginPath(); ctx.ellipse(mx, yBot - 2, 10, 4.5, 0, Math.PI, Math.PI * 2); ctx.fill();
-  }
-  drawTierTag(ctx, 1152, yBot - 16, TIER_META[tierIndex + 1].short);
+function drawIvyCascade(c,x,yTop,bloom) {
+	for (const dx of [-6,0,7]) {
+		c.strokeStyle = '#255228'; c.lineWidth = 2.1;
+		c.beginPath(); c.moveTo(x + dx,yTop + 4); c.quadraticCurveTo(x + dx + 8,yTop + 20,x + dx - 4,yTop + 37); c.stroke();
+	}
+	for (let i = 0; i < 6; i++) {
+		const lx = x + (i % 2 ? 7 : -7) + (i % 3 - 1) * 3,ly = yTop + 8 + i * 5.2;
+		ell(c,lx,ly,6.2,3.6,i % 2 ? '#5EA64A' : '#3A7938',1.1,i % 2 ? 0.5 : -0.5,'#1D3D1F');
+	}
+	if (bloom) { circ(c,x + 3,yTop + 15,3.4,PALETTE.bougainvillea); circ(c,x - 4,yTop + 24,3.2,PALETTE.bougainvilleaLight); }
 }
-
-function drawLeftGardenApron(ctx) {
-  // Hand-inked Mediterranean potting bench, straw bales, olive urn & stone stepping path under left rail
-  ctx.fillStyle = 'rgba(34,24,18,0.22)';
-  ctx.beginPath(); ctx.roundRect(22, 514, 152, 52, 8); ctx.fill();
-  ctx.fillStyle = '#8F5732'; ctx.beginPath(); ctx.roundRect(18, 508, 152, 48, 6); ctx.fill(); ink(ctx, 2.2); ctx.stroke();
-  ctx.fillStyle = '#B27244'; ctx.fillRect(22, 512, 144, 16); ink(ctx, 1.6); ctx.strokeRect(22, 512, 144, 16);
-
-  // Terracotta pots, brass jug & woven harvest basket on potting bench
-  for (const [px, py, c] of [[40, 520, '#C8562F'], [62, 520, '#DF764C'], [88, 520, '#DFA234']]) {
-    ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(px - 7.5, py - 8, 15, 14, 3); ctx.fill(); ink(ctx, 1.7); ctx.stroke();
-  }
-  ctx.fillStyle = '#D6A65C'; ctx.beginPath(); ctx.roundRect(114, 513, 44, 17, 4); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#E0422B'; ctx.beginPath(); ctx.arc(127, 518, 4.5, 0, Math.PI * 2); ctx.arc(138, 519, 4.5, 0, Math.PI * 2); ctx.fill();
-
-  // Golden straw mulch bales stacked below bench
-  for (const [bx, by] of [[20, 578], [80, 582]]) {
-    ctx.fillStyle = '#E0B24C'; ctx.beginPath(); ctx.roundRect(bx, by, 52, 30, 6); ctx.fill(); ink(ctx, 2.0); ctx.stroke();
-    ctx.strokeStyle = '#9E6E1A'; ctx.lineWidth = 2; ctx.beginPath();
-    ctx.moveTo(bx + 13, by); ctx.lineTo(bx + 13, by + 30); ctx.moveTo(bx + 39, by); ctx.lineTo(bx + 39, by + 30); ctx.stroke();
-  }
-
-  // Potted Olive Tree in turquoise ceramic urn + stepping stones angled neatly toward T3 left terrace steps
-  ctx.fillStyle = '#2B7D96'; ctx.beginPath(); ctx.ellipse(48, 658, 22, 17, 0, 0, Math.PI * 2); ctx.fill(); ink(ctx, 2.1); ctx.stroke();
-  ctx.fillStyle = '#3E7A44';
-  for (const [ox, oy, r] of [[36, 634, 17], [60, 636, 16], [48, 620, 19]]) {
-    ctx.beginPath(); ctx.arc(ox, oy, r, 0, Math.PI * 2); ctx.fill(); ink(ctx, 1.8); ctx.stroke();
-  }
-  for (const [sx, sy, ang] of [[96, 656, -0.25], [134, 636, -0.32], [166, 608, -0.38], [190, 572, -0.28]]) {
-    ctx.fillStyle = '#DFD0B0'; ctx.beginPath(); ctx.ellipse(sx, sy, 16, 9, ang, 0, Math.PI * 2); ctx.fill(); ink(ctx, 1.7); ctx.stroke();
-  }
+function drawRetainingWall(c,wall,idx,isDark) {
+	const { yTop,yBot } = wall,h = yBot - yTop;
+	const sh = c.createLinearGradient(0,yBot,0,yBot + 24);
+	sh.addColorStop(0,isDark ? 'rgba(8,10,28,0.62)' : 'rgba(54,32,14,0.38)'); sh.addColorStop(1,'rgba(54,32,14,0)');
+	c.fillStyle = sh; c.fillRect(212,yBot,WORLD.width - 212,24);
+	const wg = c.createLinearGradient(0,yTop,0,yBot);
+	wg.addColorStop(0,'#D7C39B'); wg.addColorStop(0.55,'#B3976C'); wg.addColorStop(1,'#8A6F49');
+	c.fillStyle = wg; c.fillRect(212,yTop,WORLD.width - 212,h);
+	c.strokeStyle = 'rgba(34,24,18,0.34)'; c.lineWidth = 1.5; c.beginPath();
+	c.moveTo(212,yTop + h * 0.52); c.lineTo(WORLD.width,yTop + h * 0.52);
+	for (let x = 236; x < WORLD.width; x += 62) { c.moveTo(x,yTop + 6); c.lineTo(x,yTop + h * 0.52); c.moveTo(x + 31,yTop + h * 0.52); c.lineTo(x + 31,yBot); }
+	c.stroke();
+	c.fillStyle = '#D67C4D'; c.fillRect(212,yTop,WORLD.width - 212,6);
+	ink(c,2); c.beginPath(); c.moveTo(212,yTop); c.lineTo(WORLD.width,yTop); c.moveTo(212,yBot); c.lineTo(WORLD.width,yBot); c.stroke();
+	for (const sx of [212,688,764,1254]) {
+		const sw = sx === 212 || sx === 1254 ? 20 : 28;
+		for (let s = 0; s < 3; s++) { c.fillStyle = s % 2 ? '#E3D6BA' : '#CFC0A0'; c.fillRect(sx,yTop + 4 + s * 10,sw,10); ink(c,1.5); c.strokeRect(sx,yTop + 4 + s * 10,sw,10); }
+	}
+	const ivies = [[258,1],[388,0],[548,1],[868,0],[1048,1],[1192,0]];
+	for (const [ix,bl] of ivies) drawIvyCascade(c,ix,yTop,bl);
+	c.fillStyle = idx === 1 ? '#4E8B42' : '#65964B';
+	for (const mx of [248,422,604,896,1082,1218]) { c.beginPath(); c.ellipse(mx,yBot - 2,11,4.8,0,Math.PI,Math.PI*2); c.fill(); }
+	drawTierTag(c,1150,yBot - 16,TIER_META[idx + 1].short);
 }
-
-function drawFestivalLanterns(ctx, time) {
-  for (const s of [{ x1: 196, y1: 64, x2: 738, y2: 94 }, { x1: 742, y1: 94, x2: 1274, y2: 64 }]) {
-    ctx.strokeStyle = '#241812'; ctx.lineWidth = 2.2; ctx.beginPath();
-    ctx.moveTo(s.x1, s.y1); ctx.quadraticCurveTo((s.x1 + s.x2) * 0.5, (s.y1 + s.y2) * 0.5 + 20, s.x2, s.y2); ctx.stroke();
-    for (let i = 1; i <= 6; i++) {
-      const t = i / 7, lx = s.x1 + (s.x2 - s.x1) * t, ly = s.y1 + (s.y2 - s.y1) * t + Math.sin(t * Math.PI) * 15;
-      const glow = ctx.createRadialGradient(lx, ly + 8, 2, lx, ly + 8, 44 + Math.sin(time * 2 + i) * 4);
-      glow.addColorStop(0, 'rgba(255,228,130,0.94)'); glow.addColorStop(0.45, 'rgba(248,150,52,0.34)'); glow.addColorStop(1, 'rgba(248,150,52,0)');
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(lx, ly + 8, 46, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = i % 2 ? '#FFD05B' : '#F48C42';
-      ctx.beginPath(); ctx.roundRect(lx - 6.5, ly + 2, 13, 16, 5); ctx.fill(); ink(ctx, 1.8); ctx.stroke();
-    }
-  }
-  for (const [lx, ly] of [[42, 230], [42, 420], [1238, 230], [1238, 420], [1238, 600]]) {
-    const g = ctx.createRadialGradient(lx, ly, 3, lx, ly, 48);
-    g.addColorStop(0, 'rgba(255,222,120,0.88)'); g.addColorStop(1, 'rgba(248,144,48,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, 48, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#FFCE58'; ctx.beginPath(); ctx.roundRect(lx - 7, ly - 9, 14, 18, 5); ctx.fill(); ink(ctx, 1.8); ctx.stroke();
-  }
+function drawFlagstones(c) {
+	c.fillStyle = '#EFE0BC'; c.fillRect(0,WORLD.wallBottom,WORLD.width,WORLD.tiers[0].floorTop - WORLD.wallBottom);
+	for (let i = 0; i < WORLD.tiers.length; i++) {
+		const t = WORLD.tiers[i],m = TIER_META[i],g = c.createLinearGradient(0,t.floorTop,0,t.floorBot);
+		g.addColorStop(0,m.color); g.addColorStop(1,m.tile); c.fillStyle = g; c.fillRect(0,t.floorTop,WORLD.width,t.floorBot - t.floorTop);
+		c.strokeStyle = i === 2 ? 'rgba(42,66,46,0.18)' : 'rgba(84,54,28,0.16)'; c.lineWidth = 1.3;
+		for (let row = 0,y = t.floorTop; y < t.floorBot; row++,y += 28) {
+			c.beginPath(); c.moveTo(0,y); c.lineTo(WORLD.width,y); c.stroke();
+			for (let x = (row % 2) * 32 + i * 14; x < WORLD.width; x += 64) {
+				if ((x + row * 19) % 5 === 0) { c.fillStyle = i === 2 ? 'rgba(130,148,110,0.22)' : 'rgba(255,244,214,0.18)'; c.fillRect(x + 2,y + 2,60,24); }
+				c.beginPath(); c.moveTo(x,y); c.lineTo(x,Math.min(t.floorBot,y + 28)); c.stroke();
+			}
+		}
+	}
+	c.fillStyle = '#9EA787'; c.fillRect(0,702,WORLD.width,98);
 }
-
-export function drawCourtyardBackdrop(ctx, state, time) {
-  const mood = MOOD_THEMES[state.mood] || MOOD_THEMES.golden;
-  const sky = ctx.createLinearGradient(0, 0, 0, WORLD.wallBottom);
-  sky.addColorStop(0, mood.skyTop); sky.addColorStop(1, mood.skyBot);
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, WORLD.width, WORLD.wallBottom);
-
-  for (const [cx, cy, h, w] of [[245, 106, 72, 14], [322, 106, 60, 12], [608, 106, 76, 15], [872, 106, 74, 14], [1110, 106, 68, 13], [1228, 106, 82, 17]]) {
-    drawCypress(ctx, cx, cy, h, w);
-  }
-
-  ctx.fillStyle = '#E8D5B0'; ctx.fillRect(0, 94, WORLD.width, 24);
-  for (let x = -4; x < WORLD.width + 20; x += 32) {
-    ctx.beginPath(); ctx.roundRect(x, 84, 30, 15, [7, 7, 2, 2]);
-    ctx.fillStyle = Math.floor(x / 32) % 2 ? PALETTE.terracotta : PALETTE.terracottaLight;
-    ctx.fill(); ink(ctx, 2.0); ctx.stroke();
-  }
-  ink(ctx, 2.4); ctx.beginPath(); ctx.moveTo(0, WORLD.wallBottom); ctx.lineTo(WORLD.width, WORLD.wallBottom); ctx.stroke();
-
-  for (const [bx, by, r, c] of [[1255, 100, 15, PALETTE.cypress], [1226, 108, 13, PALETTE.cypressLight], [1246, 112, 9, PALETTE.bougainvillea], [1218, 116, 8, PALETTE.bougainvilleaLight], [1262, 122, 8, PALETTE.bougainvillea]]) {
-    ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); ink(ctx, 1.9); ctx.stroke();
-  }
-
-  // Distinct 3-tier Mediterranean paving: Sun-Bleached Limestone T1 -> Warm Terracotta T2 -> Cool Mossy Travertine T3
-  ctx.fillStyle = '#EFE0BC'; ctx.fillRect(0, WORLD.wallBottom, WORLD.width, WORLD.tiers[0].floorTop - WORLD.wallBottom);
-  for (let i = 0; i < WORLD.tiers.length; i++) {
-    const t = WORLD.tiers[i], m = TIER_META[i];
-    ctx.fillStyle = m.color; ctx.fillRect(0, t.floorTop, WORLD.width, t.floorBot - t.floorTop);
-    ctx.strokeStyle = i === 2 ? 'rgba(42,66,46,0.18)' : 'rgba(72,48,28,0.15)'; ctx.lineWidth = 1.4;
-    for (let y = t.floorTop + 26; y < t.floorBot; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD.width, y); ctx.stroke(); }
-    for (let x = 204 + i * 22; x < WORLD.width; x += 64) { ctx.beginPath(); ctx.moveTo(x, t.floorTop); ctx.lineTo(x, t.floorBot); ctx.stroke(); }
-  }
-  ctx.fillStyle = '#A8B092'; ctx.fillRect(0, 702, WORLD.width, 98);
-
-  drawTierTag(ctx, 1066, 150, TIER_META[0].short);
-  for (let i = 0; i < WORLD.walls.length; i++) drawRetainingWall(ctx, WORLD.walls[i], i, mood.lanterns);
-  drawLeftGardenApron(ctx);
-
-  // Diagonal golden-hour sunlight shafts or soft rose-dawn beams
-  if (mood.sunbeams) {
-    ctx.fillStyle = mood.sunbeams;
-    for (let x = 230; x < 1260; x += 175) {
-      ctx.beginPath(); ctx.moveTo(x, WORLD.wallBottom); ctx.lineTo(x + 48, WORLD.wallBottom);
-      ctx.lineTo(x - 36, 706); ctx.lineTo(x - 84, 706); ctx.closePath(); ctx.fill();
-    }
-  }
-  if (mood.dawnMist) {
-    const mg = ctx.createLinearGradient(0, WORLD.wallBottom, 0, 340);
-    mg.addColorStop(0, 'rgba(210,224,248,0.28)'); mg.addColorStop(1, 'rgba(210,224,248,0)');
-    ctx.fillStyle = mg; ctx.fillRect(0, WORLD.wallBottom, WORLD.width, 224);
-  }
-
-  // Potted citrus trees along the crest terrace
-  for (const [px, py, col] of [[282, 144, '#488A3F'], [458, 144, '#5D9850'], [1024, 144, '#8757A8'], [1192, 144, '#488A3F']]) {
-    ctx.fillStyle = PALETTE.terracotta; ctx.beginPath();
-    ctx.moveTo(px - 15, py); ctx.lineTo(px + 15, py); ctx.lineTo(px + 11, py + 20); ctx.lineTo(px - 11, py + 20);
-    ctx.closePath(); ctx.fill(); ink(ctx, 2.0); ctx.stroke();
-    ctx.beginPath(); ctx.arc(px, py - 9, 15, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(px - 5, py - 12, 3.2, 0, Math.PI * 2); ctx.arc(px + 6, py - 8, 3.2, 0, Math.PI * 2);
-    ctx.fillStyle = '#F6B83B'; ctx.fill();
-  }
-
-  if (mood.tint) { ctx.fillStyle = mood.tint; ctx.fillRect(0, 0, WORLD.width, WORLD.height); }
-  if (mood.lanterns) drawFestivalLanterns(ctx, time);
+function drawIronLantern(c,lx,ly,glowR,pulse) {
+	const g = c.createRadialGradient(lx,ly + 8,4,lx,ly + 8,glowR + pulse);
+	g.addColorStop(0,'rgba(255,232,135,0.88)'); g.addColorStop(0.38,'rgba(248,150,48,0.34)'); g.addColorStop(1,'rgba(248,140,36,0)');
+	circ(c,lx,ly + 8,glowR + pulse,g);
+	c.strokeStyle = '#1E1510'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(lx,ly - 8); c.lineTo(lx,ly); c.stroke();
+	c.fillStyle = '#2B211A'; c.beginPath(); c.moveTo(lx - 9,ly + 1); c.lineTo(lx,ly - 5); c.lineTo(lx + 9,ly + 1); c.closePath(); c.fill();
+	rr(c,lx - 6,ly + 1,12,14,3,'#FFC94B',1.8,'#241812');
+	ell(c,lx,ly + 8,3.2,4.5,'#FFF8D4');
+	rr(c,lx - 7.5,ly + 14.5,15,3,1.5,'#2B211A');
+}
+export function drawLanternOverlay(c,state,t) {
+	const mood = MOOD_THEMES[state.mood] || MOOD_THEMES.golden;
+	if (!mood.lanterns) return;
+	const gr = mood.storm ? 92 : 56;
+	for (const [lx,ly] of [[230,102],[440,102],[652,102],[828,102],[1040,102],[1240,102]]) drawIronLantern(c,lx,ly,gr,Math.sin(t * 2.4 + lx) * 4);
+	for (const [lx,ly] of [[230,316],[702,316],[778,316],[1258,316],[230,478],[702,478],[778,478],[1258,478]]) drawIronLantern(c,lx,ly,mood.storm ? 82 : 48,Math.cos(t * 2.2 + ly) * 3);
+}
+export function drawCourtyardBackdrop(c,state,t) {
+	const mood = MOOD_THEMES[state.mood] || MOOD_THEMES.golden;
+	const sky = c.createLinearGradient(0,0,0,WORLD.wallBottom);
+	sky.addColorStop(0,mood.skyTop); sky.addColorStop(1,mood.skyBot); c.fillStyle = sky; c.fillRect(0,0,WORLD.width,WORLD.wallBottom);
+	if (mood.storm) {
+		for (const [cx,cy,rx,ry] of [[180,72,160,34],[470,66,200,38],[830,64,210,40],[1130,74,175,34]]) {
+			ell(c,cx,cy,rx,ry,'rgba(18,26,56,0.84)'); ell(c,cx,cy + ry * 0.45,rx * 0.85,ry * 0.28,'rgba(245,168,90,0.22)');
+		}
+		c.strokeStyle = 'rgba(220,242,255,0.65)'; c.lineWidth = 2; c.beginPath(); c.moveTo(960,52); c.lineTo(948,72); c.lineTo(958,74); c.lineTo(944,92); c.stroke();
+	} else {
+		ell(c,360,114,260,44,'#8EAE76'); ell(c,920,112,310,48,'#7DA168'); ell(c,640,118,280,36,'#9BB882');
+	}
+	for (const [cx,cy,h,w] of [[242,102,64,12],[272,102,48,9],[588,102,70,13],[888,102,68,13],[1110,102,64,12],[1226,102,76,15]]) drawCypress(c,cx,cy,h,w);
+	c.fillStyle = '#E8D5B0'; c.fillRect(0,94,WORLD.width,24);
+	for (let x = -4; x < WORLD.width + 20; x += 32) rr(c,x,84,30,15,[7,7,2,2],Math.floor(x / 32) % 2 ? PALETTE.terracotta : PALETTE.terracottaLight,1.8);
+	ink(c,2.2); c.beginPath(); c.moveTo(0,WORLD.wallBottom); c.lineTo(WORLD.width,WORLD.wallBottom); c.stroke();
+	for (const [bx,by,r,col] of [[1255,100,15,PALETTE.cypress],[1226,108,13,PALETTE.cypressLight],[1246,112,9,PALETTE.bougainvillea],[1218,116,8,PALETTE.bougainvilleaLight],[1262,122,8,PALETTE.bougainvillea]]) circ(c,bx,by,r,col,1.8);
+	drawFlagstones(c);
+	drawTierTag(c,1064,150,TIER_META[0].short);
+	for (let i = 0; i < WORLD.walls.length; i++) drawRetainingWall(c,WORLD.walls[i],i,mood.lanterns);
+	drawCourtyardStations(c,state,t,mood.storm);
+	if (mood.sunbeams) {
+		c.fillStyle = mood.sunbeams;
+		for (let x = 230; x < 1260; x += 175) { c.beginPath(); c.moveTo(x,WORLD.wallBottom); c.lineTo(x + 52,WORLD.wallBottom); c.lineTo(x - 36,706); c.lineTo(x - 88,706); c.closePath(); c.fill(); }
+	}
+	for (const [px,py,col,fl] of [[282,144,'#44823B','#F6B83B'],[458,144,'#56904A','#EE7190'],[1024,144,'#4A8247','#B276E6'],[1192,144,'#44823B','#F6B83B']]) {
+		c.fillStyle = PALETTE.terracotta; c.beginPath(); c.moveTo(px - 15,py); c.lineTo(px + 15,py); c.lineTo(px + 11,py + 20); c.lineTo(px - 11,py + 20); c.closePath(); c.fill(); ink(c,1.8); c.stroke();
+		circ(c,px - 6,py - 8,11,col,1.6); circ(c,px + 6,py - 7,11,'#5D9B50',1.6); circ(c,px,py - 14,11,col,1.6);
+		circ(c,px - 5,py - 12,3.2,fl); circ(c,px + 6,py - 8,3.2,fl); circ(c,px,py - 17,2.8,fl);
+	}
 }

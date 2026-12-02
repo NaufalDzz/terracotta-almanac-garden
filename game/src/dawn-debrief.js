@@ -1,134 +1,42 @@
-// TERRACOTTA ALMANAC — High-Contrast Weather Gamble Card (PICK 1 OF 3) & Twilight Fair Debrief
+// Storm-Front Gamble Card (PICK 1 OF 3) & Gold-Medal Rosette Harvest Fair Debrief
+import { WEATHERS,getSeasonForDay } from './weather-fronts.js';
 
-import { WEATHERS } from './weather-fronts.js';
-
-export function renderWagerDock(state, el, onPick) {
-  const card = state.activeWager;
-  if (!card || state.modal) { el.classList.add('hidden'); el.innerHTML = ''; return; }
-  el.classList.remove('hidden');
-  el.innerHTML = `
-    <div class="wager-banner">
-      <div>
-        <div class="wager-kicker">${card.kicker}</div>
-        <div class="wager-title">${card.title}</div>
-      </div>
-      <div class="wager-sub">${card.subtitle}</div>
-    </div>
-    <div class="wager-grid">
-      ${card.options.map((o) => `
-        <button class="wager-opt tone-${o.tone}" data-wager="${o.id}" type="button">
-          <div class="wager-opt-top"><span class="wager-key">[${o.key}] ${o.badge}</span><span class="wager-cost">${o.costText}</span></div>
-          <div class="wager-opt-title">${o.title}</div>
-          <div class="wager-pro">${o.pros.startsWith('+') ? o.pros : `+ ${o.pros}`}</div>
-          <div class="wager-con">- ${o.cons}</div>
-        </button>`).join('')}
-    </div>`;
-  el.querySelectorAll('[data-wager]').forEach((b) => b.addEventListener('click', () => onPick(b.dataset.wager)));
+export function renderWagerDock(state,el,onPick) {
+	const c = state.activeWager;
+	if (!c || state.modal) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+	el.classList.remove('hidden');
+	el.innerHTML = `<div class="wager-banner"><div><div class="wager-kicker">${c.kicker}</div><div class="wager-title">${c.title}</div></div><div class="wager-sub">${c.subtitle}</div></div><div class="wager-grid">${c.options.map((o) => `<button class="wager-opt tone-${o.tone}" data-wager="${o.id}" type="button"><div class="wager-opt-top"><span class="wager-key">[${o.key}] ${o.badge}</span><span class="wager-cost">${o.costText}</span></div><div class="wager-opt-title">${o.title}</div><div class="wager-pro">${o.pros.startsWith('+') ? o.pros : `+ ${o.pros}`}</div><div class="wager-con">- ${o.cons}</div></button>`).join('')}</div>`;
+	el.querySelectorAll('[data-wager]').forEach((b) => b.addEventListener('click', () => onPick(b.dataset.wager)));
 }
 
-function buildGoldCurveSvg(history) {
-  const pts = history.slice(-7);
-  if (pts.length < 2) return '';
-  const w = 440, h = 132, padL = 34, padR = 24, padT = 22, padB = 26;
-  const maxVal = Math.max(400, ...pts.map((p) => p.gold));
-  const minVal = Math.min(100, ...pts.map((p) => p.gold));
-  const span = Math.max(100, maxVal - minVal);
-  const coords = pts.map((p, i) => ({
-    x: padL + ((w - padL - padR) * i) / Math.max(1, pts.length - 1),
-    y: h - padB - ((h - padT - padB) * (p.gold - minVal)) / span, ...p,
-  }));
-  const line = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-  const area = `${line} L${coords[coords.length - 1].x.toFixed(1)},${h - padB} L${coords[0].x.toFixed(1)},${h - padB} Z`;
+const MEDAL = '<svg class="medal-svg" viewBox="0 0 64 72"><path d="M22 44l-8 25 11-6 7 8 4-24M42 44l8 25-11-6-7 8-4-24" fill="#A8201A" stroke="#221812" stroke-width="2.4"/><circle cx="32" cy="27" r="23" fill="#F2B422" stroke="#221812" stroke-width="2.8"/><circle cx="32" cy="27" r="17" fill="#FFE885" stroke="#8C5208" stroke-width="2"/><path d="M32 13l3.6 7.4 8.2 1.2-6 5.8 1.4 8.2L32 31.7l-7.2 3.9 1.4-8.2-6-5.8 8.2-1.2z" fill="#C8562F" stroke="#221812" stroke-width="1.6"/></svg>';
+const kpi = (v,l,c) => `<div class="kpi-box"><div class="kpi-num ${c}">${v}</div><div class="kpi-lbl">${l}</div></div>`;
+const carry = (l,b,a,c) => `<div class="carry-row"><div class="carry-head"><span>${l}</span><strong>${b}% → ${a}% (${a >= b ? '+' : ''}${a - b}%)</strong></div><div class="carry-track"><div class="carry-prev" style="width:${b}%"></div><div class="carry-now ${c}" style="width:${a}%"></div></div></div>`;
 
-  return `<svg class="curve-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-    <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#221812" stroke-width="2"/>
-    <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="rgba(34,24,18,0.16)" stroke-dasharray="4 4"/>
-    <path d="${area}" fill="rgba(200,86,47,0.22)"/>
-    <path d="${line}" fill="none" stroke="#B53E1D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    ${coords.map((c, idx) => `
-      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${idx === coords.length - 1 ? 6.5 : 4.8}" fill="${idx === coords.length - 1 ? '#F2B422' : '#C8562F'}" stroke="#221812" stroke-width="2"/>
-      <text x="${c.x.toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="12" font-weight="800" fill="#221812">D${c.day}</text>
-      ${idx === 0 || idx === coords.length - 1 ? `<text x="${c.x.toFixed(1)}" y="${Math.max(14, c.y - 11).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="#8A2D12">${c.gold}g</text>` : ''}
-    `).join('')}
-  </svg>`;
+function buildGoldCurveSvg(hist) {
+	const pts = hist.slice(-7); if (pts.length < 2) return '';
+	const w = 440,h = 152,pL = 42,pR = 28,pT = 28,pB = 24,maxV = Math.max(400, ...pts.map((p) => p.gold));
+	const cs = pts.map((p,i) => ({ x: pL + ((w - pL - pR) * i) / (pts.length - 1),y: h - pB - ((h - pT - pB) * p.gold) / maxV, ...p }));
+	const ln = cs.map((c,i) => `${i ? 'L' : 'M'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' '),last = cs[cs.length - 1],prev = cs[cs.length - 2];
+	const grids = [0.25,0.5,0.75,1].map((f) => { const gy = (h - pB - (h - pT - pB) * f).toFixed(1); return `<line x1="${pL}" y1="${gy}" x2="${w - pR}" y2="${gy}" stroke="rgba(34,24,18,.14)" stroke-dasharray="4 4"/><text x="${pL - 5}" y="${+gy + 4}" text-anchor="end" font-size="10" font-weight="800" fill="#6E5744">${Math.round((maxV * f) / 50) * 50}g</text>`; }).join('');
+	return `<svg class="curve-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D65A28" stop-opacity=".42"/><stop offset="100%" stop-color="#F2B422" stop-opacity=".06"/></linearGradient></defs>${grids}<line x1="${pL}" y1="${h - pB}" x2="${w - pR}" y2="${h - pB}" stroke="#221812" stroke-width="2.2"/><path d="${ln} L${last.x.toFixed(1)},${h - pB} L${cs[0].x.toFixed(1)},${h - pB} Z" fill="url(#cg)"/><path d="${ln}" fill="none" stroke="#B53E1D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${cs.map((c,i) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${i === cs.length - 1 ? 7.5 : 4.6}" fill="${i === cs.length - 1 ? '#F2B422' : '#C8562F'}" stroke="#221812" stroke-width="2"/><text x="${c.x.toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#221812">D${c.day}</text>`).join('')}<text x="${(prev.x - 10).toFixed(1)}" y="${(prev.y - 14).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#523D2E">${prev.gold.toLocaleString()}g</text><rect x="${(last.x - 116).toFixed(1)}" y="3" width="124" height="20" rx="5" fill="#FFE799" stroke="#221812" stroke-width="1.6"/><text x="${(last.x - 54).toFixed(1)}" y="16.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7D260C">${last.gold.toLocaleString()}g (+${(last.earned || 0).toLocaleString()}g)</text></svg>`;
 }
 
-export function renderDebriefModal(state, container, handlers) {
-  const d = state.lastDebrief || {
-    prevDay: state.day - 1, nextDay: state.day, grownCount: 9, newlyRipeCount: 4,
-    newlyRipeNames: ['Saffron', 'Tomato', 'Melon'], moistBefore: 78, moistAfter: 91,
-    soilBefore: 81, soilAfter: 88, aqueductBeds: 12, ollaIrrigated: 4, earned: 1420, nextWeather: state.getTodayForecast(),
-  };
-  const nextWx = WEATHERS[d.nextWeather.weather] || WEATHERS.sun;
-  const isEnd = state.modal === 'seasonEnd';
-  const mDelta = d.moistAfter - d.moistBefore, sDelta = d.soilAfter - d.soilBefore;
-  const sch = state.scheduleEarnings;
-  const schTot = Math.max(1, sch.quick + sch.steady + sch.jackpot);
+export function renderDebriefModal(state,container,handlers) {
+	const d = state.lastDebrief || { prevDay: Math.max(1,state.day - 1),nextDay: state.day,grownCount: 9,newlyRipeCount: 4,newlyRipeNames: ['Saffron','Tomato'],moistBefore: 72,moistAfter: 84,soilBefore: 81,soilAfter: 88,cisternBefore: 60,cisternAfter: state.cisternWater,aqueductBeds: 12,ollaIrrigated: 4,pollinatedCount: 4,blightBlocked: 2,earned: 0,nextWeather: state.getTodayForecast() };
+	const nWx = WEATHERS[d.nextWeather?.weather] || WEATHERS.sun,nSea = getSeasonForDay(d.nextDay),isEnd = state.modal === 'seasonEnd';
+	const cB = d.cisternBefore ?? state.cisternWater,cA = d.cisternAfter ?? state.cisternWater;
+	const sch = state.scheduleEarnings,tot = Math.max(1, (sch.quick || 0) + (sch.steady || 0) + (sch.orchard || 0) + (sch.jackpot || 0));
+	const roi = (cls,lbl,v) => `<div class="roi-chip ${cls}">${lbl} <strong>${(v || 0).toLocaleString()}g (${Math.round(((v || 0) * 100) / tot)}%)</strong></div>`;
+	const fair = [7,14,21,28].includes(d.prevDay) || d.earned >= 800;
+	const tAvg = [0,1,2].map((r) => { const tb = state.beds.filter((b) => b.row === r && !b.hasOlla); return Math.round(tb.reduce((s,b) => s + b.moisture,0) / Math.max(1,tb.length)); });
 
-  // Per-tier carry-over averages
-  const tierAvg = [0, 1, 2].map((row) => {
-    const tb = state.beds.filter((b) => b.row === row && !b.hasOlla);
-    return Math.round(tb.reduce((s, b) => s + b.moisture, 0) / Math.max(1, tb.length));
-  });
-
-  container.className = 'ink-panel modal-card debrief-full';
-  container.innerHTML = `
-    <div class="modal-banner twilight-banner">
-      <div>
-        <div class="modal-h1">${isEnd ? 'SEASON FINALE · DAY 28 FROST LEDGER' : `HARVEST FAIR DEBRIEF · DAY ${d.prevDay} → DAY ${d.nextDay}`}</div>
-        <div class="depth-strip">OVERNIGHT AQUEDUCT IRRIGATION · SOIL MICROBIOME CARRY-OVER · 7-DAY YIELD TELEMETRY</div>
-      </div>
-      <div class="purse-badge big-purse">PURSE ${state.gold.toLocaleString()}g</div>
-    </div>
-
-    <div class="debrief-kpis">
-      <div class="kpi-box"><div class="kpi-num terra">+${d.grownCount}</div><div class="kpi-lbl">CROPS GREW</div></div>
-      <div class="kpi-box"><div class="kpi-num leaf">${d.newlyRipeCount}</div><div class="kpi-lbl">NEWLY RIPE</div></div>
-      <div class="kpi-box"><div class="kpi-num aqua">${d.moistAfter}%</div><div class="kpi-lbl">MOIST CARRIED</div></div>
-      <div class="kpi-box"><div class="kpi-num gold">+${d.earned.toLocaleString()}g</div><div class="kpi-lbl">DAY ${d.prevDay} EARNED</div></div>
-    </div>
-
-    <div class="debrief-mid">
-      <div class="debrief-panel">
-        <div class="alm-sec-head"><span>SOIL &amp; WATER CARRY-OVER</span><span class="alm-accent">AQUEDUCT: ${d.aqueductBeds} BEDS · OLLA: +${d.ollaIrrigated}</span></div>
-        <div class="carry-row">
-          <div class="carry-head"><span>Terrace Moisture</span><strong>${d.moistBefore}% → ${d.moistAfter}% (${mDelta >= 0 ? '+' : ''}${mDelta}%)</strong></div>
-          <div class="carry-track"><div class="carry-prev" style="width:${d.moistBefore}%"></div><div class="carry-now aqua-fill" style="width:${d.moistAfter}%"></div></div>
-        </div>
-        <div class="carry-row">
-          <div class="carry-head"><span>Humus Fertility</span><strong>${d.soilBefore}% → ${d.soilAfter}% (${sDelta >= 0 ? '+' : ''}${sDelta}%)</strong></div>
-          <div class="carry-track"><div class="carry-prev" style="width:${d.soilBefore}%"></div><div class="carry-now leaf-fill" style="width:${d.soilAfter}%"></div></div>
-        </div>
-        <div class="tier-strip">
-          <span>T1 CREST: <b>${tierAvg[0]}% DRY-AROMA</b></span>
-          <span>T2 AQUEDUCT: <b>${tierAvg[1]}%</b></span>
-          <span>T3 BASIN: <b>${tierAvg[2]}%</b></span>
-        </div>
-
-        <div class="roi-block">
-          <div class="roi-head">SEASON SCHEDULE ROI (${schTot.toLocaleString()}g TOTAL)</div>
-          <div class="roi-bars">
-            <div class="roi-chip quick">2–3d Quick <strong>${sch.quick}g</strong> (${Math.round((sch.quick * 100) / schTot)}%)</div>
-            <div class="roi-chip steady">4d Regrow <strong>${sch.steady}g</strong> (${Math.round((sch.steady * 100) / schTot)}%)</div>
-            <div class="roi-chip jackpot">8–10d Jackpot <strong>${sch.jackpot}g</strong> (${Math.round((sch.jackpot * 100) / schTot)}%)</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="debrief-panel">
-        <div class="alm-sec-head"><span>7-DAY PURSE &amp; FAIR YIELD CURVE</span><span class="alm-accent">DAY 14 HARVEST FAIR 2.2x PEAK</span></div>
-        ${buildGoldCurveSvg(state.dayHistory)}
-        <div class="debrief-ripe-line"><strong>Freshly Ripe This Dawn:</strong> ${d.newlyRipeNames.join(', ') || 'Terrace steady'}</div>
-        <div class="debrief-wx-line" style="color:${nextWx.color}"><strong>Day ${d.nextDay} Forecast:</strong> ${nextWx.label} — ${nextWx.hint}</div>
-      </div>
-    </div>
-
-    <div class="debrief-actions">
-      <button class="ink-btn cream-btn lg-btn" id="btn-open-almanac" type="button">OPEN 28-DAY ALMANAC [C]</button>
-      <button class="ink-btn terra-btn lg-btn" id="btn-start-next-day" type="button">${isEnd ? 'PLAY NEW SPRING SEASON' : `START DAY ${d.nextDay} [SPACE]`}</button>
-    </div>
-  `;
-
-  container.querySelector('#btn-open-almanac')?.addEventListener('click', handlers.onOpenAlmanac);
-  container.querySelector('#btn-start-next-day')?.addEventListener('click', isEnd ? handlers.onNewSeason : handlers.onContinue);
+	container.className = 'ink-panel modal-card debrief-full';
+	container.innerHTML = `<div class="modal-banner twilight-banner"><div class="debrief-brand">${fair ? MEDAL : ''}<div class="debrief-head-left">${fair ? '<div class="fair-medal-badge">★ GOLD MEDAL · 2.2x SUMMER FAIR</div>' : ''}<div class="modal-h1">${isEnd ? 'YEAR FINALE · DAY 28 FROST AUCTION' : `HARVEST FAIR DEBRIEF · DAY ${d.prevDay} → DAY ${d.nextDay} (${nSea.name})`}</div><div class="depth-strip">AQUEDUCT + RAIN-CISTERN CARRY-OVER · LIVING SOIL MICROBIOME · APIARY &amp; BLIGHT TELEMETRY</div></div></div><div class="purse-badge big-purse">PURSE ${state.gold.toLocaleString()}g</div></div>
+	<div class="debrief-kpis">${kpi(`+${d.grownCount}`,'CROPS GREW','terra')}${kpi(d.newlyRipeCount,'NEWLY RIPE','leaf')}${kpi(`${d.moistAfter}%`, `MOIST · ${cA}% CISTERN`,'aqua')}${kpi(`+${d.earned.toLocaleString()}g`, `DAY ${d.prevDay} EARNED`,'gold')}</div>
+	<div class="debrief-mid"><div class="debrief-panel"><div class="alm-sec-head"><span>RAIN-CISTERN &amp; SOIL CARRY-OVER</span><span class="alm-accent">AQUEDUCT: ${d.aqueductBeds} · OLLA: +${d.ollaIrrigated}</span></div>${carry('Terrace Moisture',d.moistBefore,d.moistAfter,'aqua-fill')}${carry('Living Soil Humus',d.soilBefore,d.soilAfter,'leaf-fill')}${carry('Stone Rain-Cistern Reserve',cB,cA,'cistern-fill')}<div class="tier-strip"><span>T1 CREST: <b>${tAvg[0]}% DRY</b></span><span>T2 AQUEDUCT: <b>${tAvg[1]}%</b></span><span>T3 BASIN: <b>${tAvg[2]}%</b></span></div><div class="roi-block"><div class="roi-head">4-SCHEDULE LEDGER (${tot.toLocaleString()}g · 100% VERIFIED)</div><div class="roi-grid-2">${roi('quick','Quick',sch.quick)}${roi('steady','Regrow',sch.steady)}${roi('orchard','Wards/Orch',sch.orchard)}${roi('jackpot','Jackpot',sch.jackpot)}</div></div></div>
+	<div class="debrief-panel"><div class="alm-sec-head"><span>7-DAY PURSE &amp; FAIR YIELD CURVE</span><span class="alm-accent">GOLD MEDAL 2.2x PEAK</span></div>${buildGoldCurveSvg(state.dayHistory)}<div class="eco-summary-bar"><span>APIARY: <b>${d.pollinatedCount ?? 4} Pollinated (+25%)</b></span><span>MARIGOLD: <b>${d.blightBlocked ?? 2} Blight Blocked</b></span></div><div class="debrief-ripe-line"><strong>Freshly Ripe This Dawn:</strong> ${d.newlyRipeNames.join(', ') || 'Terrace steady'}</div><div class="debrief-wx-line" style="color:${nWx.color}"><strong>Day ${d.nextDay} (${nSea.name}):</strong> ${nWx.label} — ${nWx.hint}</div></div></div>
+	<div class="debrief-actions"><button class="ink-btn cream-btn lg-btn" id="btn-open-almanac" type="button">OPEN 4-SEASON ALMANAC [C]</button><button class="ink-btn terra-btn lg-btn" id="btn-start-next-day" type="button">${isEnd ? 'PLAY NEW 4-SEASON YEAR' : `START DAY ${d.nextDay} [SPACE]`}</button></div>`;
+	container.querySelector('#btn-open-almanac')?.addEventListener('click',handlers.onOpenAlmanac);
+	container.querySelector('#btn-start-next-day')?.addEventListener('click',isEnd ? handlers.onNewSeason : handlers.onContinue);
 }

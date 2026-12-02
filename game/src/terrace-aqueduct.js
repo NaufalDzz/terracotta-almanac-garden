@@ -1,79 +1,37 @@
-// TERRACOTTA ALMANAC — Gravity-Fed 3-Tier Aqueduct Water Routing & Interactive Brass Sluice Gates
-
+// Gravity-Fed 3-Tier Aqueduct Water Routing & Brass Sluice Gates
 import { WORLD } from './terrace-layout.js';
-
 export const SLUICE_GATES = [
-  { id: 'west', key: 'Z', label: 'WEST SLUICE', short: 'WEST', x: 640, y: WORLD.trenchY, r: 22, openHint: '+34% West Moist', shutHint: 'Dry Loam' },
-  { id: 'east', key: 'X', label: 'EAST SLUICE', short: 'EAST', x: 840, y: WORLD.trenchY, r: 22, openHint: '+34% East Moist', shutHint: 'Dry Aroma Zone' },
-  { id: 'cascade', key: 'V', label: 'CASCADE VALVE', short: 'BASIN', x: WORLD.spineX, y: WORLD.walls[0].yTop + 18, r: 22, openHint: '+40% T3 Basin', shutHint: 'Basin Conserved' },
+	{ id: 'west',key: 'Z',short: 'WEST',x: 640,y: WORLD.trenchY,r: 22 },{ id: 'east',key: 'X',short: 'EAST',x: 840,y: WORLD.trenchY,r: 22 },{ id: 'cascade',key: 'V',short: 'BASIN',x: WORLD.spineX,y: WORLD.walls[0].yTop + 18,r: 22 },
 ];
-
-export function createInitialSluices() {
-  return { west: true, east: false, cascade: true };
+export function createInitialSluices() { return { west: true,east: false,cascade: true }; }
+export function getSluiceAtPoint(px,py) { return SLUICE_GATES.find((g) => (px - g.x) ** 2 + (py - g.y) ** 2 <= (g.r + 14) ** 2) || null; }
+export function getSluiceByKey(k) { return SLUICE_GATES.find((g) => g.key === k.toUpperCase()) || null; }
+export function getSluiceBadgeText(g,open) { return `${g.short} [${g.key}] · ${open ? 'OPEN' : 'SHUT'}`; }
+export function computeAqueductFlow(sluices,upgrades = {}) {
+	const openCount = (sluices.west ? 1 : 0) + (sluices.east ? 1 : 0) + (sluices.cascade ? 1 : 0);
+	const fullPressure = upgrades.pressureWheel || openCount <= 2;
+	const pressure = openCount === 0 ? 0 : fullPressure ? 1 : 0.72;
+	const westFlow = sluices.west ? pressure : 0,eastFlow = sluices.east ? pressure : 0,cascadeFlow = sluices.cascade ? pressure : 0;
+	return {
+		openCount,fullPressure,pressure,westFlow,eastFlow,cascadeFlow,bedGain(b) {
+			if (b.hasOlla) return 0;
+			const w = b.col < 3 ? westFlow : eastFlow;
+			return b.row === 0 ? Math.round(34 * w) : b.row === 1 ? Math.round(30 * w + 14 * cascadeFlow) : Math.round(40 * cascadeFlow + 10 * w);
+		},
+	};
 }
-
-export function getSluiceAtPoint(px, py) {
-  for (const g of SLUICE_GATES) {
-    const dx = px - g.x, dy = py - g.y;
-    if (dx * dx + dy * dy <= (g.r + 14) * (g.r + 14)) return g;
-  }
-  return null;
+export function applySluiceFlush(beds,gateId,opened,upgrades) {
+	if (!opened) return [];
+	const aff = [],pulse = upgrades.pressureWheel ? 28 : 22;
+	for (const b of beds) {
+		if (b.hasOlla) continue;
+		const hit = (gateId === 'west' && b.col < 3 && b.row <= 1) || (gateId === 'east' && b.col >= 3 && b.row <= 1) || (gateId === 'cascade' && b.row === 2);
+		if (hit) { const prev = b.moisture; b.moisture = Math.min(100,b.moisture + pulse); if (b.moisture > prev) { b.wateredToday = true; aff.push({ bed: b,delta: b.moisture - prev }); } }
+	}
+	return aff;
 }
-
-export function getSluiceByKey(key) {
-  const up = key.toUpperCase();
-  return SLUICE_GATES.find((g) => g.key === up) || null;
-}
-
-export function getSluiceBadgeText(gate, isOpen) {
-  return `${gate.short} [${gate.key}] · ${isOpen ? 'OPEN' : 'SHUT'}`;
-}
-
-export function computeAqueductFlow(sluices, upgrades = {}) {
-  const openCount = (sluices.west ? 1 : 0) + (sluices.east ? 1 : 0) + (sluices.cascade ? 1 : 0);
-  const fullPressure = upgrades.pressureWheel || openCount <= 2;
-  const pressure = openCount === 0 ? 0 : fullPressure ? 1.0 : 0.72;
-  const westFlow = sluices.west ? pressure : 0;
-  const eastFlow = sluices.east ? pressure : 0;
-  const cascadeFlow = sluices.cascade ? pressure : 0;
-
-  return {
-    openCount, fullPressure, pressure, westFlow, eastFlow, cascadeFlow,
-    bedGain(bed) {
-      if (bed.hasOlla) return 0;
-      const isWest = bed.col < 3;
-      if (bed.row === 0) return Math.round(34 * (isWest ? westFlow : eastFlow));
-      if (bed.row === 1) return Math.round(30 * (isWest ? westFlow : eastFlow) + 14 * cascadeFlow);
-      return Math.round(40 * cascadeFlow + 10 * (isWest ? westFlow : eastFlow));
-    },
-  };
-}
-
-export function applySluiceFlush(beds, gateId, opened, upgrades) {
-  if (!opened) return [];
-  const affected = [];
-  const pulse = upgrades.pressureWheel ? 28 : 22;
-  for (const bed of beds) {
-    if (bed.hasOlla) continue;
-    const isWest = bed.col < 3;
-    const hit = (gateId === 'west' && isWest && bed.row <= 1) || (gateId === 'east' && !isWest && bed.row <= 1) || (gateId === 'cascade' && bed.row === 2);
-    if (hit) {
-      const before = bed.moisture;
-      bed.moisture = Math.min(100, bed.moisture + pulse);
-      if (bed.moisture > before) {
-        bed.wateredToday = true;
-        affected.push({ bed, delta: bed.moisture - before });
-      }
-    }
-  }
-  return affected;
-}
-
-export function getAqueductSummary(sluices, upgrades) {
-  const flow = computeAqueductFlow(sluices, upgrades);
-  const active = [];
-  if (sluices.west) active.push('WEST');
-  if (sluices.east) active.push('EAST');
-  if (sluices.cascade) active.push('BASIN');
-  return { activeText: active.length ? active.join(' + ') : 'ALL SHUT', pressurePct: Math.round(flow.pressure * 100), splitPenalty: !flow.fullPressure && flow.openCount === 3 };
+export function getAqueductSummary(sluices,upgrades) {
+	const f = computeAqueductFlow(sluices,upgrades),a = [];
+	if (sluices.west) a.push('WEST'); if (sluices.east) a.push('EAST'); if (sluices.cascade) a.push('BASIN');
+	return { activeText: a.length ? a.join(' + ') : 'ALL SHUT',pressurePct: Math.round(f.pressure * 100),splitPenalty: !f.fullPressure && f.openCount === 3 };
 }
