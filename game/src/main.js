@@ -1,195 +1,148 @@
-// TERRACOTTA ALMANAC — Application bootstrap, fixed-step loop, responsive canvas & keyboard/mouse input
+// TERRACOTTA ALMANAC — Game Loop, Input Binding, Canvas Rendering & HUD Sync
 
-import { TOOLS, WORLD } from './constants.js';
-import { CROP_ORDER } from './crops.js';
-import { GardenGame } from './garden.js';
-import { hitTestGarden, renderGardenCanvas } from './renderer.js';
-import { GardenHud } from './hud.js';
-import { applyShotState } from './shots.js';
-import { audio } from './audio.js';
+import { TOOLS, WORLD, getBedAtPoint, isPointInFountain } from './terrace-layout.js';
+import { getSluiceAtPoint, getSluiceByKey } from './terrace-aqueduct.js';
+import { GardenState } from './garden-state.js';
+import { drawCourtyardBackdrop } from './courtyard-canvas.js';
+import { drawTerraceAqueduct } from './aqueduct-renderer.js';
+import { drawTerraceBeds } from './terrace-beds.js';
+import { drawGardener } from './gardener-sprite.js';
+import { drawWaterAndParticles } from './water-particles.js';
+import { renderTopBar, renderLeftInspector } from './hud-bar.js';
+import { renderBottomDock, getVisibleSeeds } from './hud-satchel.js';
+import { renderAlmanacModal } from './almanac-modal.js';
+import { renderWagerDock, renderDebriefModal } from './dawn-debrief.js';
+import { applyShotStage } from './shots-director.js';
+import { audio } from './audio-foley.js';
 
 const params = new URLSearchParams(window.location.search);
 const seed = Number(params.get('seed')) || 1;
-const shotName = params.get('shot');
-const autoStart = params.get('autostart') === '1';
+const shotMode = params.get('shot') || '';
+const autostart = params.get('autostart') === '1' || !!shotMode;
+const $ = (id) => document.getElementById(id);
 
-const canvas = document.getElementById('garden-canvas');
+const canvas = $('garden-canvas');
 const ctx = canvas.getContext('2d');
+const dom = {
+  dayReadout: $('day-readout'), calendarStrip: $('calendar-strip'), goldVal: $('gold-val'),
+  canVal: $('can-val'), canPill: $('can-pill'), sluiceVal: $('sluice-val'), sluicePill: $('sluice-pill'),
+  btnAlmanac: $('btn-almanac'), btnMute: $('btn-mute'), btnEndDay: $('btn-end-day'),
+  fairCard: $('fair-card'), bedCard: $('bed-card'), contractCard: $('contract-card'),
+  toolSlots: $('tool-slots'), seedTierTabs: $('seed-tier-tabs'), seedSlots: $('seed-slots'),
+  crateSlots: $('crate-slots'), crateBonusTag: $('crate-bonus-tag'), btnSellCrate: $('btn-sell-crate'),
+  wagerDock: $('wager-dock'), modalBackdrop: $('modal-backdrop'), modalCard: $('modal-card'),
+  titleOverlay: $('title-overlay'), btnStartGame: $('btn-start-game'),
+};
 
-let game = shotName ? applyShotState(shotName, seed) : null;
-if (!game) {
-  game = new GardenGame(seed);
-  if (autoStart) game.started = true;
+let state = new GardenState(seed);
+if (shotMode) applyShotStage(state, shotMode);
+else if (!autostart) dom.titleOverlay.classList.remove('hidden');
+
+const hudHandlers = {
+  onSelectTool(id) { state.selectedTool = id; syncHud(); },
+  onSelectFilter(f) { state.seedFilter = f; syncHud(); },
+  onSelectSeed(id) { state.selectedSeed = id; state.selectedTool = 'seed'; syncHud(); },
+  onSellCrate() { state.sellCrate(); },
+  onBuyUpgrade(id) { state.buyUpgrade(id); },
+  onClose() { state.closeModalAndCheckWager(); },
+  onOpenAlmanac() { state.modal = 'almanac'; syncHud(); },
+  onContinue() { state.closeModalAndCheckWager(); },
+  onNewSeason() { state = new GardenState(seed + 1); state.onChange = syncHud; syncHud(); },
+};
+
+function syncHud() {
+  renderTopBar(state, dom);
+  renderLeftInspector(state, dom);
+  renderBottomDock(state, dom, hudHandlers);
+  renderWagerDock(state, dom.wagerDock, (optId) => state.resolveWager(optId));
+  if (state.modal === 'almanac') { dom.modalBackdrop.classList.remove('hidden'); renderAlmanacModal(state, dom.modalCard, hudHandlers); }
+  else if (state.modal === 'debrief' || state.modal === 'seasonEnd') { dom.modalBackdrop.classList.remove('hidden'); renderDebriefModal(state, dom.modalCard, hudHandlers); }
+  else { dom.modalBackdrop.classList.add('hidden'); dom.modalCard.innerHTML = ''; }
+}
+state.onChange = syncHud;
+
+function canvasCoords(ev) {
+  const r = canvas.getBoundingClientRect();
+  return { x: ((ev.clientX - r.left) / Math.max(1, r.width)) * WORLD.width, y: ((ev.clientY - r.top) / Math.max(1, r.height)) * WORLD.height };
 }
 
-const hud = new GardenHud(game);
-hud.sync();
+canvas.addEventListener('mousemove', (ev) => {
+  if (state.modal) return;
+  const pt = canvasCoords(ev), sl = getSluiceAtPoint(pt.x, pt.y);
+  state.hoverSluiceId = sl ? sl.id : null;
+  state.hoverBedId = sl ? -1 : getBedAtPoint(pt.x, pt.y);
+});
 
-// Responsive viewport mapping: uniform letterbox-free cover/contain transform anchored cleanly between HUD bars
-let viewScale = 1;
-let viewOffX = 0;
-let viewOffY = 0;
+canvas.addEventListener('click', (ev) => {
+  if (state.modal || !dom.titleOverlay.classList.contains('hidden')) return;
+  const pt = canvasCoords(ev), sl = getSluiceAtPoint(pt.x, pt.y);
+  if (sl) return state.toggleSluice(sl.id);
+  if (isPointInFountain(pt.x, pt.y)) return state.refillCan();
+  const bedId = getBedAtPoint(pt.x, pt.y);
+  if (bedId >= 0) state.interactWithBed(bedId);
+});
 
-function resizeCanvas() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
+dom.canPill.addEventListener('click', () => state.refillCan());
+dom.sluicePill.addEventListener('click', () => state.toggleSluice('cascade'));
+dom.calendarStrip.addEventListener('click', () => { state.modal = state.modal === 'almanac' ? null : 'almanac'; syncHud(); });
+dom.btnAlmanac.addEventListener('click', () => { state.modal = state.modal === 'almanac' ? null : 'almanac'; syncHud(); });
+dom.btnEndDay.addEventListener('click', () => { if (!state.modal) state.endDay(); });
+dom.btnSellCrate.addEventListener('click', () => state.sellCrate());
+dom.btnMute.addEventListener('click', () => { dom.btnMute.textContent = audio.toggleMute() ? '✕' : '♪'; });
+dom.btnStartGame.addEventListener('click', () => { dom.titleOverlay.classList.add('hidden'); audio.unlock(); syncHud(); });
 
-  // Fit logical 1280x800 courtyard cleanly inside any desktop aspect (1024x640, 1280x800, 1920x1080)
-  const scaleX = w / WORLD.width;
-  const scaleY = h / WORLD.height;
-  viewScale = Math.min(scaleX, scaleY);
-  viewOffX = (w - WORLD.width * viewScale) * 0.5;
-  viewOffY = (h - WORLD.height * viewScale) * 0.5;
+window.addEventListener('keydown', (ev) => {
+  if (!dom.titleOverlay.classList.contains('hidden')) {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); dom.btnStartGame.click(); }
+    return;
+  }
+  if (state.activeWager && !state.modal) {
+    const opt = state.activeWager.options.find((o) => o.key === ev.key.toUpperCase());
+    if (opt) { ev.preventDefault(); return state.resolveWager(opt.id); }
+  }
+  if (ev.key === 'Escape' && state.modal) return state.closeModalAndCheckWager();
+  if (ev.key === ' ' && state.modal === 'debrief') { ev.preventDefault(); return state.closeModalAndCheckWager(); }
+  if (ev.key.toLowerCase() === 'c') { state.modal = state.modal === 'almanac' ? null : 'almanac'; return syncHud(); }
+  if (state.modal) return;
+  if (ev.key === ' ') { ev.preventDefault(); return state.endDay(); }
+  if (ev.key.toLowerCase() === 'f') return state.refillCan();
+  if (ev.key.toLowerCase() === 's') return state.sellCrate();
+  if (ev.key.toLowerCase() === 'm') return dom.btnMute.click();
+
+  const sl = getSluiceByKey(ev.key);
+  if (sl) return state.toggleSluice(sl.id);
+  const tool = TOOLS.find((t) => t.key === ev.key);
+  if (tool) { state.selectedTool = tool.id; return syncHud(); }
+  if (ev.key.toLowerCase() === 'q' || ev.key.toLowerCase() === 'e') {
+    const shown = getVisibleSeeds(state.seedFilter);
+    const idx = Math.max(0, shown.indexOf(state.selectedSeed));
+    state.selectedSeed = shown[(idx + (ev.key.toLowerCase() === 'e' ? 1 : shown.length - 1)) % shown.length];
+    state.selectedTool = 'seed';
+    return syncHud();
+  }
+  const col = state.selectedBedId % 6, row = Math.floor(state.selectedBedId / 6);
+  if (ev.key === 'ArrowRight' || ev.key === 'd') state.selectedBedId = row * 6 + ((col + 1) % 6);
+  else if (ev.key === 'ArrowLeft' || ev.key === 'a') state.selectedBedId = row * 6 + ((col + 5) % 6);
+  else if (ev.key === 'ArrowDown') state.selectedBedId = ((row + 1) % 3) * 6 + col;
+  else if (ev.key === 'ArrowUp' || ev.key === 'w') state.selectedBedId = ((row + 2) % 3) * 6 + col;
+  else if (ev.key === 'Enter') return state.interactWithBed(state.selectedBedId);
+  else return;
+  syncHud();
+});
+
+let simTime = shotMode ? 2.4 : 0, lastTs = 0;
+function renderFrame(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+  lastTs = ts;
+  if (!shotMode) { simTime += dt; state.step(dt); }
+  ctx.clearRect(0, 0, WORLD.width, WORLD.height);
+  drawCourtyardBackdrop(ctx, state, simTime);
+  drawTerraceAqueduct(ctx, state, simTime);
+  drawTerraceBeds(ctx, state, simTime);
+  drawGardener(ctx, state, simTime);
+  drawWaterAndParticles(ctx, state, simTime);
+  requestAnimationFrame(renderFrame);
 }
 
-function clientToWorld(clientX, clientY) {
-  const rect = canvas.getBoundingClientRect();
-  const lx = clientX - rect.left;
-  const ly = clientY - rect.top;
-  return {
-    x: (lx - viewOffX) / viewScale,
-    y: (ly - viewOffY) / viewScale,
-  };
-}
-
-function drawFrame() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-
-  ctx.save();
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // Warm sunlit stone fill behind any ultrawide side margins
-  ctx.fillStyle = '#D6BA8A';
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.translate(viewOffX, viewOffY);
-  ctx.scale(viewScale, viewScale);
-  renderGardenCanvas(ctx, game);
-  ctx.restore();
-}
-
-// Mouse interactions on the courtyard canvas
-canvas.addEventListener('mousemove', (e) => {
-  if (!game.started || game.modal) return;
-  const pt = clientToWorld(e.clientX, e.clientY);
-  const hit = hitTestGarden(pt.x, pt.y);
-  game.hoveredBedId = hit && hit.type === 'bed' ? hit.id : -1;
-});
-
-canvas.addEventListener('mouseleave', () => {
-  game.hoveredBedId = -1;
-});
-
-canvas.addEventListener('click', (e) => {
-  if (!game.started || game.modal) return;
-  audio.unlock();
-  const pt = clientToWorld(e.clientX, e.clientY);
-  const hit = hitTestGarden(pt.x, pt.y);
-  if (!hit) return;
-
-  if (hit.type === 'fountain') {
-    game.refillCan();
-    hud.sync();
-  } else if (hit.type === 'bed') {
-    game.interactBed(hit.id);
-    hud.sync();
-  }
-});
-
-// Keyboard shortcuts: 1-6 tools, Q/E cycle seeds, F refill fountain, S sell crate, C almanac, Space end/start day, M mute, R restart
-window.addEventListener('keydown', (e) => {
-  if (!game.started) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      game.started = true;
-      audio.unlock();
-      hud.sync();
-    }
-    return;
-  }
-
-  if (e.key === 'Escape' && game.modal === 'almanac') {
-    game.modal = null;
-    hud.sync();
-    return;
-  }
-
-  if (e.key === ' ' || e.code === 'Space') {
-    e.preventDefault();
-    if (game.modal === 'dawn') {
-      game.modal = null;
-      hud.sync();
-    } else if (!game.modal) {
-      game.endDay({ openModal: true });
-      hud.sync();
-    }
-    return;
-  }
-
-  const k = e.key.toLowerCase();
-  if (k === 'c') {
-    game.modal = game.modal === 'almanac' ? null : 'almanac';
-    hud.sync();
-    return;
-  }
-  if (k === 'm') {
-    const muted = audio.toggleMute();
-    document.getElementById('btn-mute').textContent = muted ? '✕' : '♪';
-    return;
-  }
-  if (k === 'r' && game.modal === 'seasonEnd') {
-    game.reset(game.seed + 1);
-    game.started = true;
-    hud.sync();
-    return;
-  }
-
-  if (game.modal) return;
-
-  if (k >= '1' && k <= '6') {
-    const idx = Number(k) - 1;
-    if (TOOLS[idx]) {
-      game.setTool(TOOLS[idx].id);
-      hud.sync();
-    }
-  } else if (k === 'f') {
-    game.refillCan();
-    hud.sync();
-  } else if (k === 's') {
-    game.sellHarvestCrate();
-    hud.sync();
-  } else if (k === 'q' || k === 'e') {
-    const idx = CROP_ORDER.indexOf(game.selectedSeed);
-    const next = (idx + (k === 'e' ? 1 : -1) + CROP_ORDER.length) % CROP_ORDER.length;
-    game.selectSeed(CROP_ORDER[next]);
-    hud.sync();
-  }
-});
-
-window.addEventListener('resize', () => {
-  resizeCanvas();
-  drawFrame();
-});
-
-// Expose tiny read-only debug handle for deterministic test/verification scripts
-window.__GARDEN__ = { game, hud, drawFrame };
-
-resizeCanvas();
-drawFrame();
-
-// Deterministic freeze for screenshot mode (?shot=...), smooth 60fps loop for interactive play
-if (!shotName) {
-  let last = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    game.step(dt);
-    drawFrame();
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-}
+syncHud();
+requestAnimationFrame(renderFrame);

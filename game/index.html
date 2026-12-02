@@ -3,14 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Terracotta Almanac — Sunlit Terraced Kitchen Garden</title>
+    <title>Terracotta Almanac — 3-Tier Gravity Aqueduct Kitchen Garden</title>
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./modals.css" />
   </head>
   <body>
     <div id="app">
-      <canvas id="garden-canvas" width="1280" height="800" aria-label="Terracotta Almanac Garden"></canvas>
+      <canvas id="garden-canvas" width="1280" height="800" aria-label="Terracotta Almanac 3-Tier Courtyard"></canvas>
 
-      <!-- Top Parchment Almanac & Season Calendar Bar -->
+      <!-- Compact Top Almanac & Season Forecast Bar (<=50px) -->
       <header id="top-bar" class="ink-panel">
         <div class="brand-block">
           <div class="brand-title">TERRACOTTA ALMANAC</div>
@@ -22,30 +23,37 @@
         <div class="top-actions">
           <div class="stat-pill gold-pill" title="Gold Purse">
             <span class="stat-lbl">GOLD</span>
-            <strong id="gold-val">140g</strong>
+            <strong id="gold-val">165g</strong>
           </div>
-          <div class="stat-pill water-pill" id="can-pill" title="Brass Watering Can (Press F or click Fountain to refill)">
+          <div class="stat-pill water-pill" id="can-pill" title="Brass Watering Can (Press F or click Fountain)">
             <span class="stat-lbl">CAN</span>
             <strong id="can-val">8/8</strong>
           </div>
-          <button id="btn-almanac" class="ink-btn cream-btn" type="button" title="28-Day Calendar, Contracts & Upgrades [C]">
+          <div class="stat-pill sluice-pill" id="sluice-pill" title="Active Aqueduct Sluice Gates [Z/X/V]">
+            <span class="stat-lbl">SLUICES</span>
+            <strong id="sluice-val">WEST + BASIN</strong>
+          </div>
+          <button id="btn-almanac" class="ink-btn cream-btn" type="button" title="28-Day Calendar, Synergies & Upgrades [C]">
             ALMANAC [C]
           </button>
           <button id="btn-mute" class="ink-btn icon-btn" type="button" title="Toggle Sound [M]">♪</button>
-          <button id="btn-end-day" class="ink-btn terra-btn" type="button" title="Finish day & grow crops [Space]">
+          <button id="btn-end-day" class="ink-btn terra-btn" type="button" title="End day & run overnight aqueduct [Space]">
             END DAY [SPACE]
           </button>
         </div>
       </header>
 
-      <!-- Compact Left Margin Almanac Note (leaves >72% terraced beds open!) -->
+      <!-- Sleek Left Terrace Inspector (leaves >76% courtyard hero open!) -->
       <aside id="side-ledger" class="ink-panel">
         <section id="fair-card" class="ledger-sec"></section>
         <section id="bed-card" class="ledger-sec"></section>
         <section id="contract-card" class="ledger-sec"></section>
       </aside>
 
-      <!-- Bottom Tools, Seed Satchel & Harvest Crate Dock -->
+      <!-- Interactive Almanac Weather Gamble Card (PICK 1 OF 3) -->
+      <section id="wager-dock" class="ink-panel wager-dock hidden" aria-label="Almanac Terrace Gamble"></section>
+
+      <!-- Sleek Bottom Tools, Seed Satchel & Harvest Crate Dock (<=76px) -->
       <footer id="bottom-dock" class="ink-panel">
         <div class="dock-section tools-sec">
           <div class="dock-heading">TOOLS <span class="hint-k">[1-6]</span></div>
@@ -74,7 +82,7 @@
         </div>
       </footer>
 
-      <!-- Modal Layer: 28-Day Almanac / Dawn Day-End Summary / Season End -->
+      <!-- Full-Viewport High-Contrast Modal Layer (28-Day Almanac / Twilight Debrief) -->
       <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
         <div id="modal-card" class="ink-panel modal-card"></div>
       </div>
@@ -82,17 +90,17 @@
       <!-- Title Overlay (skipped with ?autostart=1 or ?shot=...) -->
       <div id="title-overlay" class="title-overlay hidden">
         <div class="ink-panel title-card">
-          <div class="title-kicker">A 28-DAY MEDITERRANEAN KITCHEN GARDEN</div>
+          <div class="title-kicker">3-TIER GRAVITY AQUEDUCT MEDITERRANEAN GARDEN</div>
           <h1 class="title-logo">TERRACOTTA ALMANAC</h1>
           <p class="title-lead">
-            Sow heirloom crops across three payout schedules, carry soil moisture &amp; fertility across days,
-            pair companion herbs, and time your harvests for the Season Fairs before Day 28 Frost.
+            Route turquoise gravity water through Brass Sluice Gates across 3 stepped terracotta terraces,
+            pair companion herbs, balance dry-aroma Saffron against thirsty Basin gourds, and time Season Fairs!
           </p>
           <div class="title-chips">
-            <span>12 Heirloom Crops</span>
-            <span>Living Water &amp; Soil Carryover</span>
+            <span>3 Stepped Terraces &amp; Sluices</span>
+            <span>12 Heirloom Crops · 3 Schedules</span>
+            <span>6 Companion &amp; Soil Synergies</span>
             <span>28-Day Weather &amp; Fair Calendar</span>
-            <span>Brass Can &amp; Drip Ollas</span>
           </div>
           <div class="title-actions">
             <button id="btn-start-game" class="ink-btn terra-btn lg-btn" type="button">
@@ -100,7 +108,7 @@
             </button>
           </div>
           <div class="title-controls">
-            Click beds to water, sow &amp; harvest · Click fountain <b>[F]</b> to refill · <b>[1–6]</b> Tools · <b>[C]</b> Almanac · <b>[SPACE]</b> End Day
+            Click beds &amp; brass sluice wheels <b>[Z/X/V]</b> · <b>[F]</b> Fountain · <b>[1-6]</b> Tools · <b>[C]</b> Almanac · <b>[SPACE]</b> End Day
           </div>
         </div>
       </div>

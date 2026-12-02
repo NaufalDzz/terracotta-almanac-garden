@@ -1,6 +1,6 @@
 [
   { "name": "1-cover.jpg", "query": "?shot=cover&seed=1" },
-  { "name": "2-early-growth.jpg", "query": "?shot=early&seed=1" },
-  { "name": "3-calendar-market.jpg", "query": "?shot=almanac&seed=1" },
-  { "name": "4-harvest-dawn.jpg", "query": "?shot=dawn&seed=1" }
+  { "name": "2-dawn-planting-choice.jpg", "query": "?shot=dawn_choice&seed=1" },
+  { "name": "3-almanac-market.jpg", "query": "?shot=almanac&seed=1" },
+  { "name": "4-harvest-debrief.jpg", "query": "?shot=debrief&seed=1" }
 ]
